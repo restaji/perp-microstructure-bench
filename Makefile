@@ -1,5 +1,6 @@
-.PHONY: setup collect seed dbt-run dbt-test dbt-build analyze test lint pipeline clean
+.PHONY: setup collect seed dbt-run dbt-test dbt-build analyze ui test lint pipeline clean
 
+export PYTHONPATH := $(CURDIR)/src
 DB_PATH := $(CURDIR)/data/warehouse.duckdb
 RAW_DIR := $(CURDIR)/data/raw
 SNAPSHOTS ?= 15
@@ -25,6 +26,9 @@ dbt-build:
 
 analyze:
 	uv run python scripts/run_analysis.py --db-path "$(DB_PATH)" --docs-dir docs
+
+ui:
+	uv run perp-bench ui --host 127.0.0.1 --port 8501 --db-path "$(DB_PATH)" --docs-dir docs
 
 test:
 	uv run pytest -v

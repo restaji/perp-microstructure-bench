@@ -14,6 +14,7 @@ import numpy as np
 
 from perp_bench.collectors import build_collectors
 from perp_bench.config import SYMBOLS, get_venue_configs
+from perp_bench.dashboard import serve_dashboard
 from perp_bench.models import FundingSnapshot, OrderbookLevel, OrderbookSnapshot
 from perp_bench.storage import StorageManager
 
@@ -211,6 +212,12 @@ def build_parser() -> argparse.ArgumentParser:
     seed_p.add_argument("--raw-dir", type=Path, default=Path("data/raw"))
     seed_p.add_argument("--db-path", type=Path, default=Path("data/warehouse.duckdb"))
 
+    ui_p = sub.add_parser("ui", help="Launch local interactive web dashboard")
+    ui_p.add_argument("--host", type=str, default="127.0.0.1")
+    ui_p.add_argument("--port", type=int, default=8501)
+    ui_p.add_argument("--db-path", type=Path, default=Path("data/warehouse.duckdb"))
+    ui_p.add_argument("--docs-dir", type=Path, default=Path("docs"))
+
     return parser
 
 
@@ -243,6 +250,15 @@ def main(argv: list[str] | None = None) -> int:
             seed=args.seed,
         )
         logger.info("Synthetic seed complete: %s", counts)
+        return 0
+
+    if args.command == "ui":
+        serve_dashboard(
+            db_path=args.db_path,
+            docs_dir=args.docs_dir,
+            host=args.host,
+            port=args.port,
+        )
         return 0
 
     return 1

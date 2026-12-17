@@ -164,7 +164,16 @@ make dbt-build
 
 # 4. Run Python/SQL parity check, bootstrap 95% CIs, and regenerate docs/charts/
 make analyze
+
+# 5. Launch the interactive local dashboard at http://127.0.0.1:8501
+make ui
 ```
+
+### Interactive Local Dashboard (`make ui`)
+Launch the built-in zero-dependency web dashboard (`http://127.0.0.1:8501`) to explore results interactively:
+- **Smart Order Routing Breakdown:** Compare slippage vs. taker fee in both `bps` and `$ USD` across `$1k / $10k / $50k / $100k` and Buy/Sell/Avg modes.
+- **Funding Arbitrage Break-Even Calculator:** Select any Short vs. Long venue pair to see net APR, daily carry, exact 4-leg round-trip execution cost, and break-even holding days.
+- **Slippage Curves & Live Orderbook Ladder:** Inspect top-10 bid/ask levels per venue with highlighted levels swept by your selected order size.
 
 To collect strictly against Binance Futures mainnet (`https://fapi.binance.com`) on an unrestricted host:
 ```bash
