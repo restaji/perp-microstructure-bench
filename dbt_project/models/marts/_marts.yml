@@ -1,0 +1,59 @@
+version: 2
+
+models:
+  - name: mart_execution_cost_by_tier
+    description: "Aggregated execution cost (slippage + taker fee) across venues, symbols, notional tiers, and sides."
+    columns:
+      - name: tier_key
+        tests:
+          - unique
+          - not_null
+      - name: venue
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["hyperliquid", "dydx", "orderly", "binance"]
+      - name: symbol
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["BTC", "ETH", "SOL"]
+      - name: size_tier_usd
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1000.0, 10000.0, 50000.0, 100000.0]
+                quote: false
+      - name: side
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["buy", "sell"]
+      - name: avg_total_execution_cost_bps
+        tests: [not_null]
+
+  - name: mart_funding_comparison
+    description: "Normalized funding rates, mark-index basis, open interest, and 24h volume by venue and symbol."
+    columns:
+      - name: venue_symbol_key
+        tests:
+          - unique
+          - not_null
+      - name: venue
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["hyperliquid", "dydx", "orderly", "binance"]
+      - name: symbol
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["BTC", "ETH", "SOL"]
+      - name: avg_annualized_funding_apr_pct
+        tests: [not_null]

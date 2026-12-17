@@ -1,0 +1,41 @@
+version: 2
+
+models:
+  - name: int_walk_the_book
+    description: "Snapshot-level walk-the-book execution metrics across notional tiers and buy/sell sides."
+    columns:
+      - name: walk_key
+        tests:
+          - unique
+          - not_null
+      - name: snapshot_id
+        tests: [not_null]
+      - name: venue
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["hyperliquid", "dydx", "orderly", "binance"]
+      - name: symbol
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["BTC", "ETH", "SOL"]
+      - name: size_tier_usd
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1000.0, 10000.0, 50000.0, 100000.0]
+                quote: false
+      - name: side
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["buy", "sell"]
+      - name: slippage_bps
+        tests: [not_null]
+      - name: total_execution_cost_bps
+        tests: [not_null]

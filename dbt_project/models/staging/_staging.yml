@@ -1,0 +1,72 @@
+version: 2
+
+models:
+  - name: stg_orderbook_levels
+    description: "Cleaned and ordered L2 orderbook price levels with cumulative USD depth."
+    columns:
+      - name: snapshot_id
+        tests: [not_null]
+      - name: venue
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["hyperliquid", "dydx", "orderly", "binance"]
+      - name: symbol
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["BTC", "ETH", "SOL"]
+      - name: side
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["bid", "ask"]
+      - name: book_level
+        tests: [not_null]
+      - name: level_notional_usd
+        tests: [not_null]
+
+  - name: stg_bbo_snapshots
+    description: "Snapshot-level BBO, spread, and mid-referenced depth bands."
+    columns:
+      - name: snapshot_id
+        tests: [not_null]
+      - name: venue
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["hyperliquid", "dydx", "orderly", "binance"]
+      - name: symbol
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["BTC", "ETH", "SOL"]
+      - name: mid_price
+        tests: [not_null]
+      - name: spread_bps
+        tests: [not_null]
+
+  - name: stg_funding_rates
+    description: "Interval-normalized 1h/8h/annualized funding rates and mark/index basis."
+    columns:
+      - name: snapshot_id
+        tests: [not_null]
+      - name: venue
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["hyperliquid", "dydx", "orderly", "binance"]
+      - name: symbol
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["BTC", "ETH", "SOL"]
+      - name: annualized_funding_apr_pct
+        tests: [not_null]

@@ -1,0 +1,25 @@
+# Virtual environments & caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Data & warehouse (keep .gitkeep, ignore generated binary dumps)
+data/raw/
+data/*.duckdb
+data/*.duckdb.wal
+data/*.duckdb.tmp
+
+# dbt runtime artifacts
+dbt_project/target/
+dbt_project/logs/
+dbt_project/dbt_packages/
+
+# OS & editor files
+.DS_Store
+.vscode/
+.idea/

@@ -1,0 +1,23 @@
+name: "perp_microstructure_bench"
+version: "0.1.0"
+config-version: 2
+
+profile: "perp_microstructure_bench"
+
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+  - "logs"
+
+models:
+  perp_microstructure_bench:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: view
+    marts:
+      +materialized: table

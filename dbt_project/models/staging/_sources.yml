@@ -1,0 +1,35 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: main
+    description: "Raw Parquet-backed tables ingested into DuckDB by perp-bench."
+    tables:
+      - name: raw_orderbook_levels
+        description: "Raw L2 orderbook bid/ask price levels across venues and symbols."
+        columns:
+          - name: snapshot_id
+            tests: [not_null]
+          - name: venue
+            tests: [not_null]
+          - name: symbol
+            tests: [not_null]
+          - name: side
+            tests: [not_null]
+          - name: price
+            tests: [not_null]
+          - name: size
+            tests: [not_null]
+      - name: raw_funding_rates
+        description: "Raw perpetual funding rate and market context snapshots."
+        columns:
+          - name: snapshot_id
+            tests: [not_null]
+          - name: venue
+            tests: [not_null]
+          - name: symbol
+            tests: [not_null]
+          - name: funding_rate
+            tests: [not_null]
+          - name: funding_interval_hours
+            tests: [not_null]
