@@ -3,655 +3,1141 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>perp-microstructure-bench — Live Perp DEX Execution &amp; Funding Explorer</title>
-  <meta name="description" content="Compare live walk-the-book slippage, taker fees, orderbook depth, and funding arb break-even across Hyperliquid, dYdX v4, Orderly, and Binance Futures." />
-  <meta property="og:title" content="perp-microstructure-bench — Live Perp DEX Execution Cost &amp; Funding Explorer" />
-  <meta property="og:description" content="Compare live walk-the-book slippage, taker fees, and funding arb break-even across Hyperliquid, dYdX v4, Orderly, and Binance Futures." />
+  <title>perp-microstructure-bench — Live Perp DEX Execution &amp; Funding Desk</title>
+  <meta name="description" content="Compare live walk-the-book slippage, taker fees, orderbook depth, and 4-leg funding arbitrage break-even across Hyperliquid, dYdX v4, Orderly, and Binance Futures." />
+  <meta property="og:title" content="perp-microstructure-bench — Live Perp DEX Execution Cost &amp; Funding" />
+  <meta property="og:description" content="Real-time L2 orderbook walk-the-book cost, taker fees, and funding arb break-even across Hyperliquid, dYdX v4, Orderly, and Binance Futures." />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="/og-preview.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:creator" content="@rztaji" />
-  <meta name="twitter:title" content="perp-microstructure-bench — Live Perp DEX Execution Cost &amp; Funding Explorer" />
-  <meta name="twitter:description" content="Compare live walk-the-book slippage, taker fees, and funding arb break-even across Hyperliquid, dYdX v4, Orderly, and Binance Futures." />
+  <meta name="twitter:title" content="perp-microstructure-bench — Live Perp DEX Execution Cost &amp; Funding" />
+  <meta name="twitter:description" content="Real-time L2 orderbook walk-the-book cost, taker fees, and funding arb break-even across Hyperliquid, dYdX v4, Orderly, and Binance Futures." />
   <meta name="twitter:image" content="/og-preview.png" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23009E73'/><path d='M7 22l6-7 5 4 7-9' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='3' fill='%23141418'/%3E%3Cpath d='M7 22l6-7 5 4 7-9' stroke='%23d8b24e' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem("pmb-theme") !== "light") {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
   <style>
     :root {
-      --bg: #f6f8fa;
-      --surface: #ffffff;
-      --surface-muted: #f9fbfd;
-      --border: #d8dee4;
-      --border-soft: #eaeef2;
-      --text: #1f2328;
-      --text-muted: #57606a;
-      --text-subtle: #6e7781;
-      --accent: #0969da;
-      --accent-bg: #ddf4ff;
-      --good: #1a7f37;
-      --good-bg: #dafbe1;
-      --warn: #9a6700;
-      --warn-bg: #fff8c5;
-      --bad: #cf222e;
-      --bad-bg: #ffebe9;
-      --fee-bar: #6e7781;
-      --radius: 12px;
-      --shadow: 0 1px 3px rgba(31, 35, 40, 0.06), 0 1px 2px rgba(31, 35, 40, 0.04);
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      /* Light paper manual */
+      --bg: #f4f1ea;
+      --surface: #fbf9f4;
+      --surface-alt: #f0ede4;
+      --ink: #2a2620;
+      --muted: #6d665b;
+      --faint: #9b9282;
+      --line: #e2dcd0;
+      --line-strong: #cbc4b4;
+      --accent: #b0842f;
+      --accent-soft: rgba(176, 132, 47, 0.13);
+      --gain: #1f8a58;
+      --gain-soft: rgba(31, 138, 88, 0.11);
+      --loss: #c24141;
+      --loss-soft: rgba(194, 65, 65, 0.11);
+      --fee-bar: #948c7e;
+      --swept-bg: rgba(176, 132, 47, 0.14);
+
+      /* Venue colors (light) */
+      --v-hyperliquid: #1f8a58;
+      --v-dydx: #236ab9;
+      --v-orderly: #b5790c;
+      --v-binance: #6d42c7;
+
+      --serif: "Fraunces", Georgia, "Times New Roman", serif;
+      --mono: "Space Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      --r: 3px;
+    }
+
+    :root[data-theme="dark"] {
+      /* Dark editorial terminal */
+      --bg: #141418;
+      --surface: #1c1c23;
+      --surface-alt: #24242e;
+      --ink: #ece9e1;
+      --muted: #9f988c;
+      --faint: #6b655a;
+      --line: #2e2d38;
+      --line-strong: #424050;
+      --accent: #d8b24e;
+      --accent-soft: rgba(216, 178, 78, 0.14);
+      --gain: #4fd391;
+      --gain-soft: rgba(79, 211, 145, 0.13);
+      --loss: #ff7b7b;
+      --loss-soft: rgba(255, 123, 123, 0.13);
+      --fee-bar: #555263;
+      --swept-bg: rgba(216, 178, 78, 0.14);
+
+      /* Venue colors (dark) */
+      --v-hyperliquid: #4fd391;
+      --v-dydx: #6cb6ff;
+      --v-orderly: #e5a93c;
+      --v-binance: #b892ff;
     }
 
     * { box-sizing: border-box; }
 
-    body {
+    html, body {
       margin: 0;
-      font-family: var(--sans);
+      padding: 0;
       background: var(--bg);
-      color: var(--text);
-      line-height: 1.45;
+      color: var(--ink);
+      font-family: var(--serif);
+      font-optical-sizing: auto;
       -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      min-height: 100vh;
     }
+
+    ::selection {
+      background: var(--accent);
+      color: var(--surface);
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; color: inherit; }
 
     .mono {
       font-family: var(--mono);
       font-variant-numeric: tabular-nums;
     }
 
-    .container {
-      max-width: 1280px;
+    .shell {
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 20px 24px 48px;
+      padding: 0 24px 56px;
     }
 
-    /* Header & Sticky Filter Bar */
-    .topbar {
+    /* ---------- 1. Masthead ---------- */
+    .masthead {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 16px;
+      gap: 16px;
+      min-height: 58px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+      flex-wrap: wrap;
     }
 
-    .brand h1 {
-      margin: 0;
-      font-size: 20px;
+    .mast-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .brand-mark {
+      font-family: var(--mono);
+      font-size: 13px;
       font-weight: 700;
       letter-spacing: -0.02em;
+      color: var(--ink);
+      white-space: nowrap;
     }
 
-    .brand p {
-      margin: 2px 0 0;
-      font-size: 13px;
-      color: var(--text-muted);
-    }
-
-    .status-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .pill-badge {
+    .status-inline {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-muted);
+      gap: 7px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.03em;
+      white-space: nowrap;
     }
-
-    .pill-badge.good { background: var(--good-bg); border-color: #aceebb; color: var(--good); }
-    .pill-badge.warn { background: var(--warn-bg); border-color: #fae17d; color: var(--warn); }
-
-    .btn-refresh {
-      cursor: pointer;
-      padding: 6px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 12px;
-      font-weight: 600;
-      transition: background 0.15s ease;
-    }
-    .btn-refresh:hover { background: #f0f3f6; }
 
     .live-dot {
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
-      background: #1a7f37;
+      background: var(--gain);
       display: inline-block;
-      animation: pulse 1.8s ease-in-out infinite;
+      animation: pulse 2s ease-in-out infinite;
     }
+
     @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.85); }
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
     }
 
-    .custom-tier-input {
-      width: 112px;
-      padding: 5px 8px;
-      border-radius: 7px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 12.5px;
-      font-weight: 600;
-      font-family: var(--mono);
-    }
-    .custom-tier-input:focus {
-      outline: none;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 2px rgba(9, 105, 218, 0.15);
-    }
-    .custom-tier-hint {
-      font-size: 11px;
-      color: var(--warn);
-      display: none;
-    }
-
-    .site-footer {
-      margin-top: 22px;
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
+    .mast-right {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
       gap: 10px;
-      font-size: 12.5px;
-      color: var(--text-muted);
-    }
-    .site-footer a {
-      color: var(--accent);
-      text-decoration: none;
-      font-weight: 600;
-    }
-    .site-footer a:hover { text-decoration: underline; }
-    .footer-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      align-items: center;
-    }
-
-    .filter-bar {
-      position: sticky;
-      top: 10px;
-      z-index: 20;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      padding: 12px 16px;
-      margin-bottom: 18px;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(8px);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-    }
-
-    .filter-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
       flex-wrap: wrap;
     }
 
-    .filter-label {
+    .mode-switch {
+      display: inline-flex;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--r);
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .mode-switch button {
+      border: none;
+      background: transparent;
+      padding: 4px 10px;
+      font-family: var(--mono);
       font-size: 11px;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .mode-switch button + button {
+      border-left: 1px solid var(--line);
+    }
+
+    .mode-switch button:hover {
+      color: var(--ink);
+    }
+
+    .mode-switch button.active {
+      background: var(--accent-soft);
+      color: var(--accent);
       font-weight: 700;
+    }
+
+    .mast-btn {
+      border: 1px solid var(--line);
+      background: transparent;
+      border-radius: var(--r);
+      padding: 4px 9px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.12s ease, color 0.12s ease;
+    }
+
+    .mast-btn:hover {
+      border-color: var(--line-strong);
+      color: var(--ink);
+    }
+
+    .mast-btn:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    .mast-link {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      padding: 4px 2px;
+      transition: color 0.12s ease;
+    }
+
+    .mast-link:hover {
+      color: var(--accent);
+    }
+
+    /* ---------- 2. Query Bar & Hero Verdict ---------- */
+    .controls-band {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 18px 28px;
+      padding: 20px 0 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-label {
+      font-family: var(--mono);
+      font-size: 10px;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-subtle);
-      margin-right: 2px;
+      letter-spacing: 0.1em;
+      color: var(--faint);
     }
 
     .seg {
       display: inline-flex;
-      background: var(--bg);
-      padding: 3px;
-      border-radius: 8px;
-      border: 1px solid var(--border-soft);
-      gap: 2px;
+      border: 1px solid var(--line);
+      border-radius: var(--r);
+      background: var(--surface);
+      overflow: hidden;
     }
 
     .seg button {
       border: none;
       background: transparent;
       padding: 5px 11px;
-      border-radius: 6px;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
       cursor: pointer;
-      transition: all 0.12s ease;
+      transition: background 0.12s ease, color 0.12s ease;
     }
 
-    .seg button:hover { color: var(--text); }
+    .seg button + button {
+      border-left: 1px solid var(--line);
+    }
+
+    .seg button:hover {
+      color: var(--ink);
+    }
+
     .seg button.active {
+      background: var(--ink);
+      color: var(--bg);
+      font-weight: 700;
+    }
+
+    .custom-size-wrap {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: var(--r);
       background: var(--surface);
+      padding: 0 8px;
+      height: 30px;
+      transition: border-color 0.12s ease;
+    }
+
+    .custom-size-wrap:focus-within {
+      border-color: var(--accent);
+    }
+
+    .custom-size-prefix {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--faint);
+      margin-right: 4px;
+    }
+
+    .custom-tier-input {
+      width: 92px;
+      border: none;
+      background: transparent;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink);
+      outline: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .custom-tier-input::placeholder {
+      color: var(--faint);
+    }
+
+    .custom-tier-hint {
+      font-family: var(--mono);
+      font-size: 10.5px;
       color: var(--accent);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+      display: none;
     }
 
-    /* KPI Grid */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px;
-      margin-bottom: 18px;
+    /* Hero Verdict */
+    .verdict {
+      padding: 34px 0 28px;
+      border-bottom: 1px solid var(--line);
     }
 
-    .kpi-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px 16px;
-      box-shadow: var(--shadow);
-    }
-
-    .kpi-title {
-      font-size: 11.5px;
-      font-weight: 700;
+    .verdict-kicker {
+      font-family: var(--mono);
+      font-size: 11px;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-subtle);
-      margin-bottom: 6px;
+      letter-spacing: 0.11em;
+      color: var(--muted);
+      margin-bottom: 10px;
     }
 
-    .kpi-value {
-      font-size: 22px;
-      font-weight: 700;
+    .verdict-headline {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(28px, 4.2vw, 44px);
+      font-weight: 400;
+      line-height: 1.15;
       letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .verdict-headline .hl-venue {
+      font-weight: 600;
+    }
+
+    .verdict-headline .hl-cost {
+      font-family: var(--mono);
+      font-size: 0.82em;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: -0.03em;
+    }
+
+    .verdict-headline .hl-bps {
+      font-family: var(--mono);
+      font-size: 0.48em;
+      font-weight: 400;
+      color: var(--muted);
+      vertical-align: 0.12em;
+      margin-left: 6px;
+    }
+
+    .verdict-sub {
+      margin: 14px 0 0;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .verdict-sub strong {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .verdict-sub .gain-text {
+      color: var(--gain);
+      font-weight: 700;
+    }
+
+    .notice-line {
+      margin-top: 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--accent);
+      display: none;
+    }
+
+    .error-banner {
+      margin-top: 18px;
+      padding: 12px 14px;
+      border: 1px solid var(--loss);
+      background: var(--loss-soft);
+      border-radius: var(--r);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--loss);
+      display: none;
+    }
+
+    /* ---------- 3. Tabs ---------- */
+    .tabs {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      border-bottom: 1px solid var(--line);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .tab-btn {
+      position: relative;
+      border: none;
+      background: transparent;
+      padding: 14px 0 13px;
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.12s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--ink);
+    }
+
+    .tab-btn.active {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .tab-btn.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: var(--accent);
+    }
+
+    .tab-panel {
+      display: none;
+      padding-top: 28px;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .section-head {
       display: flex;
       align-items: baseline;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .kpi-sub {
-      margin-top: 4px;
-      font-size: 12.5px;
-      color: var(--text-muted);
-    }
-
-    /* Section Cards */
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px 20px;
-      box-shadow: var(--shadow);
-      margin-bottom: 18px;
-    }
-
-    .card-header {
-      display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
+      gap: 16px;
+      flex-wrap: wrap;
       margin-bottom: 14px;
     }
 
-    .card-header h2 {
+    .section-title {
       margin: 0;
-      font-size: 16px;
-      font-weight: 700;
+      font-family: var(--serif);
+      font-size: 20px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
     }
 
-    .card-header p {
-      margin: 3px 0 0;
-      font-size: 13px;
-      color: var(--text-muted);
+    .section-desc {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
     }
 
-    .insight-banner {
+    /* ---------- Execution Cost Table ---------- */
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--r);
+      background: var(--surface);
+    }
+
+    .exec-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+
+    .exec-table th {
+      text-align: left;
       padding: 10px 14px;
-      border-radius: 9px;
-      background: #f0f6ff;
-      border: 1px solid #cce2ff;
-      color: #0a3069;
-      font-size: 13px;
-      margin-bottom: 16px;
-    }
-
-    /* Stacked Cost Rows */
-    .routing-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .routing-row {
-      display: grid;
-      grid-template-columns: 195px 1fr 270px;
-      align-items: center;
-      gap: 14px;
-      padding: 10px 12px;
-      border-radius: 9px;
-      border: 1px solid var(--border-soft);
-      background: var(--surface-muted);
-    }
-
-    .routing-row.winner {
-      background: #f3fbf6;
-      border-color: #a7e3b9;
-    }
-
-    .venue-name-col {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    .venue-title {
+      font-family: var(--mono);
+      font-size: 10px;
       font-weight: 700;
-      font-size: 13.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--faint);
+      border-bottom: 1px solid var(--line);
+      background: var(--surface-alt);
     }
 
-    .venue-meta {
-      font-size: 11.5px;
-      color: var(--text-subtle);
+    .exec-table th.num,
+    .exec-table td.num {
+      text-align: right;
     }
 
-    .bar-track {
-      height: 22px;
-      background: #eaeef2;
-      border-radius: 6px;
-      overflow: hidden;
-      display: flex;
-      position: relative;
+    .exec-table tbody tr {
+      border-bottom: 1px solid var(--line);
+      cursor: pointer;
+      transition: background 0.1s ease;
     }
 
-    .bar-seg {
-      height: 100%;
-      transition: width 0.25s ease;
+    .exec-table tbody tr:last-child {
+      border-bottom: none;
     }
 
-    .bar-legend {
-      display: flex;
-      gap: 14px;
-      font-size: 11.5px;
-      color: var(--text-muted);
-      margin-bottom: 10px;
-      align-items: center;
-      flex-wrap: wrap;
+    .exec-table tbody tr:hover {
+      background: var(--surface-alt);
     }
 
-    .legend-swatch {
-      display: inline-block;
-      width: 10px;
-      height: 10px;
-      border-radius: 2px;
-      margin-right: 5px;
+    .exec-table tbody tr.is-best {
+      box-shadow: inset 3px 0 0 var(--gain);
+    }
+
+    .exec-table td {
+      padding: 14px 14px;
       vertical-align: middle;
     }
 
-    .cost-col {
-      text-align: right;
-      font-size: 12.5px;
-    }
-
-    .cost-main {
-      font-weight: 700;
-      font-size: 13.5px;
-    }
-
-    .delta-pill {
-      display: inline-block;
-      margin-left: 6px;
-      padding: 1px 6px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-    }
-
-    .delta-best { background: var(--good-bg); color: var(--good); }
-    .delta-more { background: #eaeef2; color: var(--text-muted); }
-
-    /* Two-column sections */
-    .two-col {
-      display: grid;
-      grid-template-columns: 1.05fr 1fr;
-      gap: 18px;
-      margin-bottom: 18px;
-    }
-
-    .two-col .card { margin-bottom: 0; }
-
-    /* Funding Arb Calculator */
-    .arb-controls {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
+    .venue-cell {
+      display: flex;
+      align-items: flex-start;
       gap: 10px;
-      margin-bottom: 12px;
     }
 
-    .field label {
-      display: block;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--text-subtle);
-      margin-bottom: 4px;
-      text-transform: uppercase;
+    .v-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-top: 6px;
+      flex-shrink: 0;
     }
 
-    .field select {
-      width: 100%;
-      padding: 7px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      font-size: 13px;
+    .v-name {
+      font-family: var(--serif);
+      font-size: 15.5px;
       font-weight: 600;
-      color: var(--text);
+      line-height: 1.25;
+      color: var(--ink);
     }
 
-    .arb-summary-box {
-      border: 1px solid var(--border-soft);
-      border-radius: 10px;
-      padding: 12px 14px;
-      background: var(--surface-muted);
+    .v-meta {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--faint);
+      margin-top: 2px;
     }
 
-    .arb-kv {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 5px 0;
+    .pay-usd {
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .total-bps {
+      font-family: var(--mono);
       font-size: 13px;
-      border-bottom: 1px dashed var(--border-soft);
-    }
-    .arb-kv:last-child { border-bottom: none; padding-bottom: 0; }
-
-    .arb-bars {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
+      color: var(--ink);
     }
 
-    .apr-row {
-      display: grid;
-      grid-template-columns: 158px 1fr 84px;
-      align-items: center;
-      gap: 10px;
-      font-size: 12.5px;
-    }
-
-    .apr-track {
-      height: 16px;
-      background: #eaeef2;
-      border-radius: 5px;
-      overflow: hidden;
-      position: relative;
-    }
-
-    .apr-fill { height: 100%; border-radius: 5px; }
-
-    /* SVG chart container */
-    .svg-wrap {
-      width: 100%;
-      overflow-x: auto;
-    }
-
-    /* Orderbook Ladder */
-    .ladder-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-    }
-
-    .ladder-table th {
-      text-align: right;
-      padding: 5px 8px;
-      font-size: 11px;
-      text-transform: uppercase;
-      color: var(--text-subtle);
-      border-bottom: 1px solid var(--border);
-    }
-    .ladder-table th:first-child { text-align: left; }
-
-    .ladder-table td {
-      padding: 4px 8px;
-      text-align: right;
-      border-bottom: 1px solid var(--border-soft);
-      position: relative;
-    }
-    .ladder-table td:first-child { text-align: left; }
-
-    .ladder-mid-row td {
-      text-align: center !important;
-      font-weight: 700;
-      background: #f0f3f6;
-      color: var(--text);
-      padding: 6px;
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .ask-px { color: #cf222e; font-weight: 600; }
-    .bid-px { color: #1a7f37; font-weight: 600; }
-    .swept-row { background: #fff8c5; }
-    .swept-tag {
-      display: inline-block;
+    .ci-sub {
+      font-family: var(--mono);
       font-size: 10px;
-      font-weight: 700;
-      padding: 1px 5px;
-      border-radius: 4px;
-      background: #fae17d;
-      color: #633c01;
-      margin-left: 4px;
+      color: var(--faint);
+      margin-top: 2px;
     }
 
-    /* Pipeline strip */
-    .pipeline-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+    .breakdown-wrap {
+      display: flex;
+      align-items: center;
       gap: 12px;
     }
 
-    .pipe-step {
-      border: 1px solid var(--border-soft);
-      border-radius: 10px;
-      padding: 12px;
-      background: var(--surface-muted);
+    .brk-track {
+      width: 140px;
+      height: 8px;
+      background: var(--line);
+      border-radius: 1px;
+      overflow: hidden;
+      display: flex;
+      flex-shrink: 0;
     }
 
-    .pipe-num {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: var(--accent-bg);
-      color: var(--accent);
-      font-size: 12px;
+    .brk-seg {
+      height: 100%;
+      transition: width 0.2s ease;
+    }
+
+    .brk-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .vs-best-tag {
+      font-family: var(--mono);
+      font-size: 11.5px;
       font-weight: 700;
-      margin-right: 6px;
+      color: var(--gain);
+      letter-spacing: 0.04em;
     }
 
-    .pipe-step h3 {
-      margin: 0 0 6px;
-      font-size: 13px;
+    .vs-more {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .breakdown-legend {
       display: flex;
       align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--faint);
     }
 
-    .pipe-step p {
-      margin: 0;
+    .legend-pair {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .swatch {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 1px;
+      margin-right: 6px;
+      vertical-align: -1px;
+    }
+
+    /* Slippage Chart */
+    .chart-block {
+      margin-top: 34px;
+    }
+
+    .chart-frame {
+      border: 1px solid var(--line);
+      border-radius: var(--r);
+      background: var(--surface);
+      padding: 16px 16px 10px;
+      overflow-x: auto;
+    }
+
+    /* ---------- Funding Arb Tab ---------- */
+    .split-two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .panel-box {
+      border: 1px solid var(--line);
+      border-radius: var(--r);
+      background: var(--surface);
+      padding: 20px;
+    }
+
+    .panel-title {
+      margin: 0 0 4px;
+      font-family: var(--serif);
+      font-size: 18px;
+      font-weight: 500;
+    }
+
+    .panel-sub {
+      margin: 0 0 18px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .funding-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .fund-row {
+      display: grid;
+      grid-template-columns: 138px 1fr 90px;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .fund-venue {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--serif);
+      font-size: 14.5px;
+      font-weight: 600;
+    }
+
+    .fund-interval {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--faint);
+      margin-left: 16px;
+    }
+
+    .fund-track {
+      height: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      border-radius: 1px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .fund-fill {
+      height: 100%;
+    }
+
+    .fund-val {
+      text-align: right;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .fund-bps-sub {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--faint);
+      font-weight: 400;
+      display: block;
+    }
+
+    .arb-selects {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .select-field label {
+      display: block;
+      font-family: var(--mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--faint);
+      margin-bottom: 6px;
+    }
+
+    .select-field select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--r);
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-family: var(--mono);
       font-size: 12px;
-      color: var(--text-muted);
+      cursor: pointer;
     }
 
-    .error-box {
-      padding: 16px;
-      border-radius: 10px;
-      background: var(--bad-bg);
-      color: var(--bad);
-      border: 1px solid #ffcecb;
+    .ledger {
+      border-top: 1px solid var(--line);
+    }
+
+    .ledger-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 13.5px;
+    }
+
+    .ledger-key {
+      font-family: var(--serif);
+      color: var(--muted);
+    }
+
+    .ledger-val {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--ink);
+      text-align: right;
+    }
+
+    .ledger-row.total .ledger-key {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .ledger-row.total .ledger-val {
+      font-weight: 700;
       font-size: 13px;
-      display: none;
+    }
+
+    .arb-verdict {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: var(--r);
+      border: 1px solid var(--line);
+      background: var(--surface-alt);
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .arb-verdict.good {
+      border-color: var(--gain);
+      background: var(--gain-soft);
+      color: var(--gain);
+    }
+
+    .arb-verdict.bad {
+      border-color: var(--loss);
+      background: var(--loss-soft);
+      color: var(--loss);
+    }
+
+    .arb-verdict.warn {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* ---------- Orderbook Depth Tab ---------- */
+    .depth-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
       margin-bottom: 16px;
     }
 
-    @media (max-width: 1024px) {
-      .kpi-grid, .pipeline-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .two-col { grid-template-columns: 1fr; }
-      .routing-row { grid-template-columns: 160px 1fr 210px; }
+    .depth-stats {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
     }
 
-    @media (max-width: 680px) {
-      .kpi-grid, .pipeline-grid { grid-template-columns: 1fr; }
-      .routing-row { grid-template-columns: 1fr; gap: 8px; }
-      .cost-col { text-align: left; }
+    .depth-stats strong {
+      color: var(--ink);
+    }
+
+    .band-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border: 1px solid var(--line);
+      border-radius: var(--r);
+      background: var(--surface);
+      margin-bottom: 18px;
+    }
+
+    .band-cell {
+      padding: 12px 14px;
+      border-right: 1px solid var(--line);
+    }
+
+    .band-cell:last-child {
+      border-right: none;
+    }
+
+    .band-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--faint);
+      margin-bottom: 4px;
+    }
+
+    .band-val {
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .book-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .book-table-wrap {
+      border: 1px solid var(--line);
+      border-radius: var(--r);
+      background: var(--surface);
+      overflow-x: auto;
+    }
+
+    .book-side-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface-alt);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .book-side-head.bid { color: var(--gain); }
+    .book-side-head.ask { color: var(--loss); }
+
+    .book-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    .book-table th {
+      padding: 7px 12px;
+      font-size: 10px;
+      font-weight: 400;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--faint);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .book-table td {
+      padding: 6px 12px;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    .book-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .book-table .left { text-align: left; }
+    .book-table .right { text-align: right; }
+
+    .px-bid { color: var(--gain); font-weight: 700; }
+    .px-ask { color: var(--loss); font-weight: 700; }
+
+    .swept-bid {
+      background: var(--swept-bg);
+      box-shadow: inset -3px 0 0 var(--accent);
+    }
+
+    .swept-ask {
+      background: var(--swept-bg);
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+
+    .swept-mark {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin-left: 6px;
+      margin-right: 6px;
+    }
+
+    .book-note {
+      margin-top: 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--faint);
+    }
+
+    /* ---------- Footer ---------- */
+    .footer {
+      margin-top: 44px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--faint);
+      line-height: 1.65;
+    }
+
+    .footer a {
+      color: var(--muted);
+      border-bottom: 1px solid transparent;
+      transition: color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .footer a:hover {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      white-space: nowrap;
+    }
+
+    /* ---------- Loading State ---------- */
+    .loading-row {
+      padding: 28px 16px;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 900px) {
+      .split-two,
+      .book-grid {
+        grid-template-columns: 1fr;
+      }
+      .band-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .band-cell:nth-child(2) {
+        border-right: none;
+      }
+      .band-cell:nth-child(1),
+      .band-cell:nth-child(2) {
+        border-bottom: 1px solid var(--line);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .shell {
+        padding: 0 16px 40px;
+      }
+      .verdict {
+        padding: 24px 0 22px;
+      }
+      .arb-selects {
+        grid-template-columns: 1fr;
+      }
+      .fund-row {
+        grid-template-columns: 118px 1fr 78px;
+        gap: 8px;
+      }
+      .tabs {
+        gap: 20px;
+      }
+      .tab-btn {
+        font-size: 11px;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header class="topbar">
-      <div class="brand">
-        <h1>perp-microstructure-bench</h1>
-        <p>Interactive explorer for cross-venue execution cost, liquidity depth, and funding rate arbitrage</p>
+  <div class="shell">
+    <!-- 1. Masthead -->
+    <header class="masthead">
+      <div class="mast-left">
+        <a href="./" class="brand-mark">perp-microstructure-bench</a>
+        <span class="status-inline" id="status-inline">
+          <span>Loading venues...</span>
+        </span>
       </div>
-      <div class="status-row">
-        <div class="seg" id="ctrl-mode">
-          <button data-val="live" class="active" type="button">Live Orderbooks</button>
-          <button data-val="benchmark" type="button">15-Round dbt Benchmark</button>
+      <div class="mast-right">
+        <div class="mode-switch" id="ctrl-mode">
+          <button data-val="live" class="active" type="button">Live</button>
+          <button data-val="benchmark" type="button">15-Round Benchmark</button>
         </div>
-        <span id="badge-snapshots" class="pill-badge">Loading...</span>
-        <span id="badge-parity" class="pill-badge good" style="display:none;">SQL Parity</span>
-        <span id="badge-provenance" class="pill-badge warn" style="display:none;"></span>
-        <span id="badge-errors" class="pill-badge warn" style="display:none;"></span>
-        <button id="btn-copy-link" class="btn-refresh" type="button">Copy Link</button>
-        <button id="btn-refresh" class="btn-refresh" type="button">Refresh Live</button>
+        <button id="btn-refresh" class="mast-btn" type="button" title="Refresh data">&#8635;</button>
+        <button id="btn-copy-link" class="mast-btn" type="button">Copy link</button>
+        <button id="btn-theme" class="mast-btn" type="button">Light</button>
+        <a href="https://github.com/restaji/perp-microstructure-bench" target="_blank" rel="noopener noreferrer" class="mast-link">GitHub &#8599;</a>
       </div>
     </header>
 
-    <div id="error-box" class="error-box"></div>
+    <div id="error-box" class="error-banner"></div>
 
-    <!-- Sticky Controls -->
-    <div class="filter-bar">
-      <div class="filter-group">
-        <span class="filter-label">Asset</span>
+    <!-- 2. Interactive Controls -->
+    <div class="controls-band">
+      <div class="ctrl-group">
+        <span class="ctrl-label">Asset</span>
         <div class="seg" id="ctrl-symbol">
           <button data-val="BTC" class="active" type="button">BTC</button>
           <button data-val="ETH" type="button">ETH</button>
@@ -659,167 +1145,152 @@
         </div>
       </div>
 
-      <div class="filter-group">
-        <span class="filter-label">Order Size</span>
+      <div class="ctrl-group">
+        <span class="ctrl-label">Action</span>
+        <div class="seg" id="ctrl-side">
+          <button data-val="buy" type="button">Buy</button>
+          <button data-val="sell" type="button">Sell</button>
+          <button data-val="avg" class="active" type="button">Avg</button>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <span class="ctrl-label">Order Size</span>
         <div class="seg" id="ctrl-tier">
           <button data-val="1000" type="button">$1k</button>
           <button data-val="10000" type="button">$10k</button>
           <button data-val="50000" type="button">$50k</button>
           <button data-val="100000" class="active" type="button">$100k</button>
         </div>
-        <input id="ctrl-custom-tier" class="custom-tier-input" type="number" min="100" max="5000000" step="100" placeholder="Custom $" title="Enter any notional USD size (live mode)" />
-        <span id="custom-tier-hint" class="custom-tier-hint">Switch to Live for custom $</span>
-      </div>
-
-      <div class="filter-group">
-        <span class="filter-label">Trade Side</span>
-        <div class="seg" id="ctrl-side">
-          <button data-val="avg" class="active" type="button">Avg (Buy &amp; Sell)</button>
-          <button data-val="buy" type="button">Buy</button>
-          <button data-val="sell" type="button">Sell</button>
+        <div class="custom-size-wrap" title="Enter any notional USD size in Live mode">
+          <span class="custom-size-prefix">$</span>
+          <input id="ctrl-custom-tier" class="custom-tier-input" type="number" min="100" max="5000000" step="100" placeholder="Custom $" />
         </div>
+        <span id="custom-tier-hint" class="custom-tier-hint">Switch to Live for custom $</span>
       </div>
     </div>
 
-    <!-- KPI Cards -->
-    <section class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-title">Cheapest Execution Venue</div>
-        <div class="kpi-value" id="kpi-best-venue">—</div>
-        <div class="kpi-sub" id="kpi-best-sub">—</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-title">Savings vs. Worst Venue</div>
-        <div class="kpi-value" id="kpi-savings">—</div>
-        <div class="kpi-sub" id="kpi-savings-sub">—</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-title">Top Funding Carry Spread</div>
-        <div class="kpi-value" id="kpi-arb">—</div>
-        <div class="kpi-sub" id="kpi-arb-sub">—</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-title">Tightest Quoted Spread</div>
-        <div class="kpi-value" id="kpi-spread">—</div>
-        <div class="kpi-sub" id="kpi-spread-sub">—</div>
-      </div>
+    <!-- Hero Verdict -->
+    <section class="verdict">
+      <div class="verdict-kicker" id="verdict-kicker">All-in one-way execution cost · BTC · $100k</div>
+      <h1 class="verdict-headline" id="verdict-headline">Fetching live orderbooks&hellip;</h1>
+      <p class="verdict-sub" id="verdict-sub">Comparing taker fee plus walk-the-book slippage across Hyperliquid, dYdX v4, Orderly, and Binance Futures.</p>
+      <div class="notice-line" id="notice-errors"></div>
     </section>
 
-    <!-- Section 1: Smart Order Routing -->
-    <section class="card">
-      <div class="card-header">
-        <div>
-          <h2>1. Smart Order Routing: All-in One-Way Execution Cost</h2>
-          <p>Which venue is actually cheapest after walking the orderbook and paying taker fees? (Lower is better)</p>
-        </div>
-      </div>
-      <div class="insight-banner" id="routing-insight">Calculating insight...</div>
-      <div class="bar-legend">
-        <span><span class="legend-swatch" style="background:#009E73;"></span>Walk-the-Book Slippage (colored by venue)</span>
-        <span><span class="legend-swatch" style="background:var(--fee-bar);"></span>Taker Fee (bps)</span>
-        <span style="margin-left:auto;color:var(--text-subtle);">Hover or compare exact USD &amp; 95% bootstrap CI on the right</span>
-      </div>
-      <div class="routing-list" id="routing-list"></div>
-    </section>
+    <!-- 3. Tab Navigation -->
+    <nav class="tabs" role="tablist" aria-label="Dashboard views">
+      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="execution" type="button">Execution Cost</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="funding" type="button">Funding Arb</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="depth" type="button">Orderbook Depth</button>
+    </nav>
 
-    <!-- Section 2: Funding Rate Arb -->
-    <section class="two-col">
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h2>2A. Standardized Funding Rates (APR %)</h2>
-            <p>1h rates (Hyperliquid, dYdX) &amp; 8h rates (Orderly, Binance) converted to annualized APR</p>
-          </div>
-        </div>
-        <div class="arb-bars" id="funding-bars"></div>
+    <!-- Tab 1: Execution Cost -->
+    <section class="tab-panel active" id="panel-execution" role="tabpanel">
+      <div class="section-head">
+        <h2 class="section-title">All-in cost breakdown by venue</h2>
+        <p class="section-desc">Click any venue row to inspect its L2 orderbook depth</p>
       </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h2>2B. Funding Arbitrage Break-Even Calculator</h2>
-            <p>Does the funding spread cover 4-leg round-trip slippage + taker fees?</p>
-          </div>
-        </div>
-        <div class="arb-controls">
-          <div class="field">
-            <label for="sel-short">Short Venue (Collects +APR)</label>
-            <select id="sel-short"></select>
-          </div>
-          <div class="field">
-            <label for="sel-long">Long Venue (Pays +APR)</label>
-            <select id="sel-long"></select>
-          </div>
-        </div>
-        <div class="arb-summary-box" id="arb-summary"></div>
+      <div class="table-scroll">
+        <table class="exec-table">
+          <thead>
+            <tr>
+              <th>Venue</th>
+              <th class="num">You Pay ($)</th>
+              <th class="num">Total (bps)</th>
+              <th>Breakdown (Slippage + Fee)</th>
+              <th class="num">Spread</th>
+              <th class="num">vs. Best</th>
+            </tr>
+          </thead>
+          <tbody id="exec-tbody">
+            <tr><td colspan="6" class="loading-row">Loading venue quotes&hellip;</td></tr>
+          </tbody>
+        </table>
       </div>
-    </section>
-
-    <!-- Section 3: Slippage Curves + Orderbook Ladder -->
-    <section class="two-col">
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h2>3A. Walk-the-Book Slippage Curve ($1k → $100k)</h2>
-            <p>Pure book impact excluding taker fees — shows where thin books spike</p>
-          </div>
+      <div class="breakdown-legend">
+        <div class="legend-pair">
+          <span><span class="swatch" style="background:var(--v-hyperliquid);"></span>Slippage (venue color)</span>
+          <span><span class="swatch" style="background:var(--fee-bar);"></span>Taker fee (bps)</span>
         </div>
-        <div class="svg-wrap" id="slippage-svg-wrap"></div>
+        <span id="legend-source-note">Lower is cheaper · mid-referenced walk-the-book simulation</span>
       </div>
 
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h2>3B. Live Orderbook Depth Ladder (Latest Snapshot)</h2>
-            <p>Highlighted rows show levels swept by your selected <strong id="ladder-tier-label">$100k</strong> market order</p>
-          </div>
-          <div class="seg" id="ctrl-ladder-venue">
-            <button data-val="hyperliquid" class="active" type="button">Hyperliquid</button>
-            <button data-val="dydx" type="button">dYdX v4</button>
-            <button data-val="orderly" type="button">Orderly</button>
-            <button data-val="binance" type="button">Binance*</button>
-          </div>
+      <div class="chart-block">
+        <div class="section-head">
+          <h2 class="section-title">Slippage vs. order size ($1k &rarr; $100k)</h2>
+          <p class="section-desc">Pure orderbook price impact (excluding taker fees) &mdash; shows where thin liquidity makes large orders expensive.</p>
         </div>
-        <div id="ladder-wrap"></div>
-      </div>
-    </section>
-
-    <!-- Section 4: Pipeline Explainer -->
-    <section class="card">
-      <div class="card-header">
-        <div>
-          <h2>4. How This Pipeline Works End-to-End</h2>
-          <p>Every metric above flows through a reproducible data &amp; statistical pipeline</p>
-        </div>
-      </div>
-      <div class="pipeline-grid">
-        <div class="pipe-step">
-          <h3><span class="pipe-num">1</span>Async Collectors</h3>
-          <p>Polls L2 books &amp; funding concurrently via <code>httpx</code> (Hyperliquid, dYdX v4, Binance) and public WebSocket (Orderly).</p>
-        </div>
-        <div class="pipe-step">
-          <h3><span class="pipe-num">2</span>Parquet + DuckDB</h3>
-          <p>Persists Hive-partitioned Parquet batches and materializes idempotent raw tables in <code>data/warehouse.duckdb</code>.</p>
-        </div>
-        <div class="pipe-step">
-          <h3><span class="pipe-num">3</span>dbt + 67 Data Tests</h3>
-          <p>Computes staging BBO/depth, standardized funding, and SQL walk-the-book marts guarded by invariant tests.</p>
-        </div>
-        <div class="pipe-step">
-          <h3><span class="pipe-num">4</span>Parity + Bootstrap CI</h3>
-          <p>Verifies Python vs. DuckDB SQL parity (&lt; 1e-4 bps) and computes 5,000-resample 95% bootstrap confidence intervals.</p>
+        <div class="chart-frame" id="slippage-svg-wrap">
+          <div class="loading-row">Loading slippage curves&hellip;</div>
         </div>
       </div>
     </section>
 
-    <footer class="site-footer">
-      <div>
-        Built by <a href="https://x.com/rztaji" target="_blank" rel="noopener noreferrer">Bre Syarestaji (@rztaji)</a> · Public market data only (Hyperliquid, dYdX v4, Orderly, Binance Futures)
+    <!-- Tab 2: Funding Arb -->
+    <section class="tab-panel" id="panel-funding" role="tabpanel">
+      <div class="split-two">
+        <div class="panel-box">
+          <h2 class="panel-title">Annualized funding rates (APR %)</h2>
+          <p class="panel-sub">Normalized to annualized APR across 1h &amp; 8h venues. Positive = Longs pay Shorts.</p>
+          <div class="funding-list" id="funding-list">
+            <div class="loading-row">Loading funding rates&hellip;</div>
+          </div>
+        </div>
+
+        <div class="panel-box">
+          <h2 class="panel-title">4-leg break-even calculator</h2>
+          <p class="panel-sub">Does the funding spread cover entering AND exiting both legs on your selected order size?</p>
+          <div class="arb-selects">
+            <div class="select-field">
+              <label for="sel-short">Short venue &middot; collects</label>
+              <select id="sel-short"></select>
+            </div>
+            <div class="select-field">
+              <label for="sel-long">Long venue &middot; pays</label>
+              <select id="sel-long"></select>
+            </div>
+          </div>
+          <div id="arb-ledger-wrap"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Orderbook Depth -->
+    <section class="tab-panel" id="panel-depth" role="tabpanel">
+      <div class="depth-topbar">
+        <div class="seg" id="ctrl-ladder-venue">
+          <button data-val="hyperliquid" class="active" type="button">Hyperliquid</button>
+          <button data-val="dydx" type="button">dYdX v4</button>
+          <button data-val="orderly" type="button">Orderly</button>
+          <button data-val="binance" type="button">Binance*</button>
+        </div>
+        <div class="depth-stats" id="depth-stats">&mdash;</div>
+      </div>
+
+      <div class="band-strip" id="depth-bands">
+        <div class="band-cell"><div class="band-label">&plusmn;5 bps</div><div class="band-val">&mdash;</div></div>
+        <div class="band-cell"><div class="band-label">&plusmn;10 bps</div><div class="band-val">&mdash;</div></div>
+        <div class="band-cell"><div class="band-label">&plusmn;25 bps</div><div class="band-val">&mdash;</div></div>
+        <div class="band-cell"><div class="band-label">&plusmn;50 bps</div><div class="band-val">&mdash;</div></div>
+      </div>
+
+      <div class="book-grid" id="book-grid">
+        <div class="loading-row" style="grid-column:1 / -1;">Loading orderbook depth&hellip;</div>
+      </div>
+      <div class="book-note" id="book-note"></div>
+    </section>
+
+    <!-- 4. Quiet Footnote Footer -->
+    <footer class="footer">
+      <div id="footer-provenance">
+        Public market data only (Hyperliquid, dYdX v4, Orderly, Binance Futures).
       </div>
       <div class="footer-links">
-        <a href="https://github.com/restaji/perp-microstructure-bench" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
+        <a href="https://x.com/rztaji" target="_blank" rel="noopener noreferrer">Bre Syarestaji (@rztaji)</a>
         <a href="https://self-journey-one.vercel.app/" target="_blank" rel="noopener noreferrer">Portfolio</a>
-        <a href="https://dune.com/restaji" target="_blank" rel="noopener noreferrer">Dune Analytics</a>
+        <a href="https://github.com/restaji/perp-microstructure-bench" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://dune.com/restaji" target="_blank" rel="noopener noreferrer">Dune</a>
       </div>
     </footer>
   </div>
@@ -827,10 +1298,12 @@
   <script>
     const VENUE_ORDER = ["hyperliquid", "binance", "orderly", "dydx"];
     const PRESET_TIERS = [1000, 10000, 50000, 100000];
+    const VALID_TABS = ["execution", "funding", "depth"];
 
     const state = {
       data: null,
       mode: "live",
+      tab: "execution",
       liveAvailable: true,
       symbol: "BTC",
       tier: 100000,
@@ -840,6 +1313,23 @@
       shortVenue: null,
       longVenue: null,
     };
+
+    function getTheme() {
+      return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+    }
+
+    function applyTheme(theme) {
+      if (theme === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
+      } else {
+        document.documentElement.removeAttribute("data-theme");
+      }
+      try {
+        localStorage.setItem("pmb-theme", theme);
+      } catch {}
+      document.getElementById("btn-theme").textContent = theme === "dark" ? "Light" : "Dark";
+      if (state.data) renderSlippageCurve();
+    }
 
     function readInitialUrlParams() {
       const params = new URLSearchParams(window.location.search);
@@ -857,6 +1347,9 @@
 
       const mode = (params.get("mode") || "").toLowerCase();
       if (["live", "benchmark"].includes(mode)) state.mode = mode;
+
+      const tab = (params.get("tab") || "").toLowerCase();
+      if (VALID_TABS.includes(tab)) state.tab = tab;
     }
 
     function syncUrlParams() {
@@ -865,29 +1358,37 @@
       params.set("size", String(state.tier));
       params.set("side", state.side);
       if (state.liveAvailable) params.set("mode", state.mode);
-      const qs = params.toString();
-      const target = `${window.location.pathname}?${qs}`;
-      window.history.replaceState(null, "", target);
+      params.set("tab", state.tab);
+      window.history.replaceState(null, "", `${window.location.pathname}?${params.toString()}`);
     }
 
-    function syncControlButtons() {
+    function syncControls() {
       document.querySelectorAll("#ctrl-symbol button").forEach((b) => {
         b.classList.toggle("active", b.dataset.val === state.symbol);
-      });
-      document.querySelectorAll("#ctrl-tier button").forEach((b) => {
-        b.classList.toggle("active", !state.customTier && Number(b.dataset.val) === state.tier);
       });
       document.querySelectorAll("#ctrl-side button").forEach((b) => {
         b.classList.toggle("active", b.dataset.val === state.side);
       });
+      document.querySelectorAll("#ctrl-tier button").forEach((b) => {
+        b.classList.toggle("active", !state.customTier && Number(b.dataset.val) === state.tier);
+      });
       document.querySelectorAll("#ctrl-mode button").forEach((b) => {
         b.classList.toggle("active", b.dataset.val === state.mode);
+      });
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        const active = b.dataset.tab === state.tab;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      VALID_TABS.forEach((t) => {
+        document.getElementById(`panel-${t}`).classList.toggle("active", t === state.tab);
+      });
+      document.querySelectorAll("#ctrl-ladder-venue button").forEach((b) => {
+        b.classList.toggle("active", b.dataset.val === state.ladderVenue);
       });
       const customEl = document.getElementById("ctrl-custom-tier");
       if (state.customTier) customEl.value = String(state.tier);
       else if (document.activeElement !== customEl) customEl.value = "";
-      document.getElementById("btn-refresh").textContent =
-        state.mode === "live" && state.liveAvailable ? "Refresh Live" : "Refresh Data";
     }
 
     function fmtUsd(val, decimals = 2) {
@@ -896,31 +1397,53 @@
       const sign = val < 0 ? "-" : "";
       if (abs >= 1e9) return `${sign}$${(abs / 1e9).toFixed(2)}B`;
       if (abs >= 1e6) return `${sign}$${(abs / 1e6).toFixed(2)}M`;
-      if (abs >= 1e3 && decimals === 0) return `${sign}$${(abs / 1e3).toFixed(1)}k`;
+      if (abs >= 1e4 && decimals === 0) return `${sign}$${Math.round(abs / 1e3)}k`;
+      if (abs >= 1e3 && decimals === 0) return `${sign}$${(abs / 1e3).toFixed(abs % 1e3 === 0 ? 0 : 1)}k`;
       return `${sign}$${abs.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}`;
     }
 
-    function fmtBps(val, digits = 3) {
+    function fmtPrice(val) {
+      if (val === null || val === undefined || Number.isNaN(val)) return "—";
+      const maxFrac = val >= 1000 ? 2 : val >= 10 ? 3 : 4;
+      return val.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: maxFrac });
+    }
+
+    function fmtBps(val, digits = 2) {
       if (val === null || val === undefined || Number.isNaN(val)) return "—";
       return `${Number(val).toFixed(digits)} bps`;
     }
 
-    function fmtUtcTime(isoStr) {
+    function fmtUtcShort(isoStr) {
       if (!isoStr) return "";
       const d = new Date(isoStr);
       if (Number.isNaN(d.getTime())) return "";
-      return d.toISOString().slice(11, 19) + " UTC";
+      return d.toISOString().slice(11, 16) + " UTC";
+    }
+
+    function venueColorVar(venue) {
+      if (venue === "hyperliquid") return "var(--v-hyperliquid)";
+      if (venue === "dydx") return "var(--v-dydx)";
+      if (venue === "orderly") return "var(--v-orderly)";
+      if (venue === "binance") return "var(--v-binance)";
+      return "var(--accent)";
     }
 
     function venueMeta(venue) {
       const v = state.data?.meta?.venues?.[venue] || {};
       const isTestnet = v.data_source === "testnet_fallback";
+      const fallbackNames = {
+        hyperliquid: "Hyperliquid",
+        dydx: "dYdX v4",
+        orderly: "Orderly",
+        binance: "Binance Futures",
+      };
+      const rawLabel = v.label || fallbackNames[venue] || venue;
       return {
-        label: (v.label || venue) + (isTestnet ? "*" : ""),
-        rawLabel: v.label || venue,
-        color: v.color || "#6e7781",
-        feeBps: v.taker_fee_bps ?? 0,
-        intervalH: v.funding_interval_hours ?? 8,
+        label: rawLabel + (isTestnet ? "*" : ""),
+        rawLabel,
+        color: venueColorVar(venue),
+        feeBps: Number(v.taker_fee_bps ?? 0),
+        intervalH: Number(v.funding_interval_hours ?? 8),
         isTestnet,
       };
     }
@@ -932,8 +1455,7 @@
       let levelsConsumed = 0;
       for (const [price, size] of levels) {
         if (price <= 0 || size <= 0 || remaining <= 1e-12) continue;
-        const lvlNotional = price * size;
-        const take = Math.min(lvlNotional, remaining);
+        const take = Math.min(price * size, remaining);
         filledNotional += take;
         filledBase += take / price;
         remaining -= take;
@@ -948,7 +1470,6 @@
       return {
         slippageBps,
         levelsConsumed,
-        fillRate: Math.min(1, filledNotional / notionalUsd),
         isFullFill: filledNotional >= notionalUsd - 1e-6,
       };
     }
@@ -957,71 +1478,60 @@
       return Boolean(state.data?.orderbook_books?.[state.symbol]);
     }
 
-    function computeLiveExecutionRows(symbol, tier, side) {
-      const booksByVenue = state.data?.orderbook_books?.[symbol] || {};
-      const rows = [];
-      for (const [venue, book] of Object.entries(booksByVenue)) {
-        const bids = book.bids || [];
-        const asks = book.asks || [];
-        if (!bids.length || !asks.length) continue;
-        const bestBid = bids[0][0];
-        const bestAsk = asks[0][0];
-        const mid = (bestBid + bestAsk) / 2;
-        const spreadBps = ((bestAsk - bestBid) / mid) * 10000;
-        const feeBps = Number(book.taker_fee_bps ?? venueMeta(venue).feeBps);
-
-        if (side === "avg") {
-          const b = computeWalkTheBookJs(asks, tier, "buy", mid);
-          const s = computeWalkTheBookJs(bids, tier, "sell", mid);
-          const legs = [b, s].filter(Boolean);
-          if (!legs.length) continue;
-          const slip = legs.reduce((acc, x) => acc + x.slippageBps, 0) / legs.length;
-          const lvls = legs.reduce((acc, x) => acc + x.levelsConsumed, 0) / legs.length;
-          const fillRate = legs.reduce((acc, x) => acc + (x.isFullFill ? 1 : 0), 0) / legs.length;
-          rows.push({
-            venue,
-            slippageBps: slip,
-            feeBps,
-            totalBps: slip + feeBps,
-            ciLow: null,
-            ciHigh: null,
-            spreadBps,
-            levels: lvls,
-            fillRate,
-          });
-        } else {
-          const w = computeWalkTheBookJs(side === "buy" ? asks : bids, tier, side, mid);
-          if (!w) continue;
-          rows.push({
-            venue,
-            slippageBps: w.slippageBps,
-            feeBps,
-            totalBps: w.slippageBps + feeBps,
-            ciLow: null,
-            ciHigh: null,
-            spreadBps,
-            levels: w.levelsConsumed,
-            fillRate: w.isFullFill ? 1 : 0,
-          });
-        }
-      }
-      return rows.sort((a, b) => a.totalBps - b.totalBps);
+    function effectiveTier() {
+      if (PRESET_TIERS.includes(state.tier) || hasLiveBooks()) return state.tier;
+      return PRESET_TIERS.reduce((best, t) =>
+        Math.abs(t - state.tier) < Math.abs(best - state.tier) ? t : best
+      , PRESET_TIERS[0]);
     }
 
     function getExecutionRows(symbol, tier, side) {
       if (!state.data) return [];
       const isPreset = PRESET_TIERS.includes(tier);
       const hintEl = document.getElementById("custom-tier-hint");
+
       if (!isPreset && hasLiveBooks()) {
         hintEl.style.display = "none";
-        return computeLiveExecutionRows(symbol, tier, side);
+        const booksByVenue = state.data.orderbook_books[symbol] || {};
+        const rows = [];
+        for (const [venue, book] of Object.entries(booksByVenue)) {
+          const bids = book.bids || [];
+          const asks = book.asks || [];
+          if (!bids.length || !asks.length) continue;
+          const bestBid = bids[0][0];
+          const bestAsk = asks[0][0];
+          const mid = (bestBid + bestAsk) / 2;
+          const spreadBps = ((bestAsk - bestBid) / mid) * 10000;
+          const feeBps = Number(book.taker_fee_bps ?? venueMeta(venue).feeBps);
+
+          if (side === "avg") {
+            const legs = [
+              computeWalkTheBookJs(asks, tier, "buy", mid),
+              computeWalkTheBookJs(bids, tier, "sell", mid),
+            ].filter(Boolean);
+            if (!legs.length) continue;
+            const slip = legs.reduce((a, x) => a + x.slippageBps, 0) / legs.length;
+            const lvls = legs.reduce((a, x) => a + x.levelsConsumed, 0) / legs.length;
+            const fill = legs.reduce((a, x) => a + (x.isFullFill ? 1 : 0), 0) / legs.length;
+            rows.push({
+              venue, slippageBps: slip, feeBps, totalBps: slip + feeBps,
+              ciLow: null, ciHigh: null, spreadBps, levels: lvls, fillRate: fill,
+            });
+          } else {
+            const w = computeWalkTheBookJs(side === "buy" ? asks : bids, tier, side, mid);
+            if (!w) continue;
+            rows.push({
+              venue, slippageBps: w.slippageBps, feeBps, totalBps: w.slippageBps + feeBps,
+              ciLow: null, ciHigh: null, spreadBps, levels: w.levelsConsumed, fillRate: w.isFullFill ? 1 : 0,
+            });
+          }
+        }
+        return rows.sort((a, b) => a.totalBps - b.totalBps);
       }
+
       if (!isPreset && !hasLiveBooks()) {
         hintEl.style.display = "inline";
-        const nearest = PRESET_TIERS.reduce((best, t) =>
-          Math.abs(t - tier) < Math.abs(best - tier) ? t : best
-        , PRESET_TIERS[0]);
-        tier = nearest;
+        tier = effectiveTier();
       } else {
         hintEl.style.display = "none";
       }
@@ -1036,7 +1546,7 @@
         return ciRows.map((r) => {
           const legs = bySide.filter((b) => b.venue === r.venue);
           const avgLevels = legs.length
-            ? legs.reduce((acc, x) => acc + (x.avg_levels_consumed || 0), 0) / legs.length
+            ? legs.reduce((a, x) => a + (x.avg_levels_consumed || 0), 0) / legs.length
             : 0;
           return {
             venue: r.venue,
@@ -1078,15 +1588,13 @@
     function getSideCostBps(venue, symbol, tier, side) {
       if (!PRESET_TIERS.includes(tier) && hasLiveBooks()) {
         const book = state.data.orderbook_books[symbol]?.[venue];
-        if (book && book.bids?.length && book.asks?.length) {
+        if (book?.bids?.length && book?.asks?.length) {
           const mid = (book.bids[0][0] + book.asks[0][0]) / 2;
           const w = computeWalkTheBookJs(side === "buy" ? book.asks : book.bids, tier, side, mid);
           if (w) return w.slippageBps + Number(book.taker_fee_bps ?? venueMeta(venue).feeBps);
         }
       }
-      const lookupTier = PRESET_TIERS.includes(tier)
-        ? tier
-        : PRESET_TIERS.reduce((best, t) => Math.abs(t - tier) < Math.abs(best - tier) ? t : best, PRESET_TIERS[0]);
+      const lookupTier = effectiveTier();
       const row = state.data.execution_by_side.find(
         (r) => r.venue === venue && r.symbol === symbol && Number(r.size_tier_usd) === lookupTier && r.side === side
       );
@@ -1101,276 +1609,176 @@
       }
     }
 
-    function renderHeaderBadges() {
+    function renderStatusAndFooter() {
       const meta = state.data.meta;
-      const snapEl = document.getElementById("badge-snapshots");
-      const activeVenues = Object.keys(meta.data_sources || {}).length || 4;
+      const statusEl = document.getElementById("status-inline");
       if (meta.mode === "live") {
-        const tStr = fmtUtcTime(meta.generated_at_utc);
+        const tStr = fmtUtcShort(meta.generated_at_utc);
         const latTitle = Object.entries(meta.latencies_ms || {})
           .map(([v, ms]) => `${venueMeta(v).rawLabel}: ${ms}ms`)
           .join(" | ");
-        snapEl.className = "pill-badge good";
-        snapEl.title = latTitle ? `Live fetch latency — ${latTitle}` : "Live exchange orderbooks";
-        snapEl.innerHTML = `<span class="live-dot"></span><span>LIVE · ${activeVenues} venues${tStr ? " · " + tStr : ""}</span>`;
+        statusEl.title = latTitle ? `Live fetch latency — ${latTitle}` : "Live exchange orderbooks";
+        statusEl.innerHTML = `<span class="live-dot"></span><span>LIVE${tStr ? " &middot; " + tStr : ""}</span>`;
       } else {
-        snapEl.className = "pill-badge";
-        snapEl.title = "Historical 15-round dbt-duckdb benchmark snapshot";
-        snapEl.textContent = `${meta.n_snapshots} rounds · ${activeVenues} venues · BTC/ETH/SOL`;
-      }
-
-      const parityEl = document.getElementById("badge-parity");
-      if (meta.parity_check) {
-        parityEl.textContent = `Parity ${meta.parity_check.status} (diff ${Number(meta.parity_check.max_total_cost_diff_bps).toExponential(2)} bps)`;
-        parityEl.style.display = "inline-flex";
-      } else {
-        parityEl.style.display = "none";
-      }
-
-      const testnetList = Object.entries(meta.data_sources || {})
-        .filter(([, src]) => src === "testnet_fallback")
-        .map(([v]) => venueMeta(v).rawLabel);
-      const provEl = document.getElementById("badge-provenance");
-      if (testnetList.length) {
-        provEl.textContent = `*${testnetList.join(", ")}: testnet fallback`;
-        provEl.style.display = "inline-flex";
-      } else {
-        provEl.style.display = "none";
+        statusEl.title = "15-round dbt-duckdb benchmark snapshot";
+        statusEl.textContent = `BENCHMARK · ${meta.n_snapshots} ROUNDS`;
       }
 
       const errEntries = Object.entries(meta.venue_errors || {});
-      const errBadge = document.getElementById("badge-errors");
+      const errLine = document.getElementById("notice-errors");
       if (errEntries.length) {
-        errBadge.textContent = `Unavailable: ${errEntries.map(([v]) => venueMeta(v).rawLabel).join(", ")}`;
-        errBadge.title = errEntries.map(([v, msg]) => `${v}: ${msg}`).join(" | ");
-        errBadge.style.display = "inline-flex";
+        errLine.textContent = `Note: ${errEntries.map(([v]) => venueMeta(v).rawLabel).join(", ")} unavailable right now — showing active venues.`;
+        errLine.style.display = "block";
       } else {
-        errBadge.style.display = "none";
-      }
-    }
-
-    function renderKPIs(execRows, fundRows) {
-      if (!execRows.length) return;
-      const best = execRows[0];
-      const worst = execRows[execRows.length - 1];
-      const bestMeta = venueMeta(best.venue);
-      const bestUsd = state.tier * best.totalBps / 10000;
-      const worstUsd = state.tier * worst.totalBps / 10000;
-      const saveUsd = worstUsd - bestUsd;
-      const saveBps = worst.totalBps - best.totalBps;
-
-      document.getElementById("kpi-best-venue").innerHTML =
-        `<span class="dot" style="background:${bestMeta.color}"></span><span>${bestMeta.label}</span>`;
-      document.getElementById("kpi-best-sub").innerHTML =
-        `<span class="mono">${fmtBps(best.totalBps)}</span> · <strong>${fmtUsd(bestUsd)}</strong> on ${fmtUsd(state.tier, 0)}`;
-
-      document.getElementById("kpi-savings").innerHTML =
-        `<span class="mono" style="color:var(--good)">+${fmtUsd(saveUsd)}</span>`;
-      document.getElementById("kpi-savings-sub").innerHTML =
-        `Saved vs. ${venueMeta(worst.venue).label} (<span class="mono">${fmtBps(saveBps)}</span> less)`;
-
-      if (fundRows.length >= 2) {
-        const hi = fundRows[0];
-        const lo = fundRows[fundRows.length - 1];
-        const netApr = hi.avg_annualized_funding_apr_pct - lo.avg_annualized_funding_apr_pct;
-        const dailyUsd = state.tier * (netApr / 100) / 365;
-        document.getElementById("kpi-arb").innerHTML =
-          `<span class="mono" style="color:var(--accent)">+${netApr.toFixed(2)}% APR</span>`;
-        document.getElementById("kpi-arb-sub").innerHTML =
-          `Short ${venueMeta(hi.venue).label} / Long ${venueMeta(lo.venue).label} (<strong>${fmtUsd(dailyUsd)}/day</strong>)`;
+        errLine.style.display = "none";
       }
 
-      const tightest = [...execRows].sort((a, b) => a.spreadBps - b.spreadBps)[0];
-      const tMeta = venueMeta(tightest.venue);
-      document.getElementById("kpi-spread").innerHTML =
-        `<span class="dot" style="background:${tMeta.color}"></span><span>${tMeta.label}</span>`;
-      document.getElementById("kpi-spread-sub").innerHTML =
-        `Quoted spread <span class="mono">${fmtBps(tightest.spreadBps)}</span>` +
-        (tightest.venue !== best.venue ? ` (loses to ${bestMeta.rawLabel} on fee/depth)` : ` (also lowest all-in cost)`);
+      const provNotes = [];
+      const hasTestnet = Object.values(meta.data_sources || {}).includes("testnet_fallback");
+      if (hasTestnet) {
+        provNotes.push("*Binance Futures uses testnet fallback when mainnet is geo-restricted.");
+      }
+      if (meta.mode !== "live" && meta.parity_check) {
+        provNotes.push(
+          `${meta.n_snapshots}-round dbt-duckdb benchmark · 5,000-resample 95% bootstrap CI · Python/SQL parity diff ${Number(meta.parity_check.max_total_cost_diff_bps).toExponential(2)} bps.`
+        );
+      } else {
+        provNotes.push("Public L2 orderbooks & funding metadata only (no keys, no login).");
+      }
+      document.getElementById("footer-provenance").textContent = provNotes.join(" ");
+
+      const srcNote = document.getElementById("legend-source-note");
+      srcNote.textContent = meta.mode === "live"
+        ? "Lower is cheaper · live mid-referenced walk-the-book"
+        : "Lower is cheaper · mean across snapshots with 95% bootstrap CI (Avg mode)";
     }
 
-    function renderRouting(execRows) {
-      const container = document.getElementById("routing-list");
+    function renderVerdict(execRows) {
+      const displayTier = effectiveTier();
+      const actionText = state.side === "buy" ? "buy" : state.side === "sell" ? "sell" : "trade";
+      document.getElementById("verdict-kicker").textContent =
+        `All-in one-way execution cost · ${state.symbol} · ${fmtUsd(displayTier, 0)} ${state.side === "avg" ? "(avg buy/sell)" : state.side}`;
+
       if (!execRows.length) {
-        container.innerHTML = "<p>No execution rows available.</p>";
+        document.getElementById("verdict-headline").textContent = "No venue quotes available";
+        document.getElementById("verdict-sub").textContent = "Try refreshing or switching mode.";
         return;
       }
 
       const best = execRows[0];
-      const tightest = [...execRows].sort((a, b) => a.spreadBps - b.spreadBps)[0];
       const worst = execRows[execRows.length - 1];
       const bestMeta = venueMeta(best.venue);
-      const bestUsd = state.tier * best.totalBps / 10000;
-      const worstUsd = state.tier * worst.totalBps / 10000;
+      const worstMeta = venueMeta(worst.venue);
+      const bestUsd = displayTier * best.totalBps / 10000;
+      const worstUsd = displayTier * worst.totalBps / 10000;
+      const saveUsd = worstUsd - bestUsd;
+      const feeSharePct = best.totalBps > 0 ? Math.round((best.feeBps / best.totalBps) * 100) : 0;
 
-      let insight = `For a <strong>${fmtUsd(state.tier, 0)} ${state.symbol} ${state.side === "avg" ? "market order" : state.side}</strong>, <strong>${bestMeta.label}</strong> is cheapest at <span class="mono">${fmtBps(best.totalBps)}</span> (<strong>${fmtUsd(bestUsd)}</strong>), saving <strong>${fmtUsd(worstUsd - bestUsd)}</strong> vs. ${venueMeta(worst.venue).label}. `;
-      if (tightest.venue !== best.venue) {
-        insight += `Even though <strong>${venueMeta(tightest.venue).label}</strong> quotes a tighter top-of-book spread (<span class="mono">${fmtBps(tightest.spreadBps)}</span> vs <span class="mono">${fmtBps(best.spreadBps)}</span>), ${bestMeta.rawLabel} wins on lower taker fee (<span class="mono">${best.feeBps.toFixed(1)} bps</span>) + book depth.`;
-      } else {
-        insight += `It combines the tightest quoted spread (<span class="mono">${fmtBps(best.spreadBps)}</span>) with low taker fee (<span class="mono">${best.feeBps.toFixed(1)} bps</span>) and sweeps only <span class="mono">${best.levels.toFixed(1)}</span> book levels.`;
+      document.getElementById("verdict-headline").innerHTML =
+        `<span class="hl-venue" style="color:${bestMeta.color}">${bestMeta.label}</span> is cheapest to ${actionText} ` +
+        `<span class="hl-cost">${fmtUsd(bestUsd)}</span>` +
+        `<span class="hl-bps">(${best.totalBps.toFixed(2)} bps)</span>`;
+
+      document.getElementById("verdict-sub").innerHTML =
+        `<span class="gain-text">Saves ${fmtUsd(saveUsd)}</span> vs ${worstMeta.label} (${worst.totalBps.toFixed(2)} bps)` +
+        ` &middot; Slippage <strong>${best.slippageBps.toFixed(2)} bps</strong> + Taker fee <strong>${best.feeBps.toFixed(2)} bps</strong> (fee is ${feeSharePct}% of cost)`;
+    }
+
+    function renderExecTable(execRows) {
+      const tbody = document.getElementById("exec-tbody");
+      const displayTier = effectiveTier();
+      if (!execRows.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="loading-row">No execution data available.</td></tr>`;
+        return;
       }
-      document.getElementById("routing-insight").innerHTML = insight;
 
+      const bestUsd = displayTier * execRows[0].totalBps / 10000;
       const maxTotal = Math.max(...execRows.map((r) => r.totalBps), 1);
-      container.innerHTML = execRows.map((r, idx) => {
+
+      tbody.innerHTML = execRows.map((r, idx) => {
         const vm = venueMeta(r.venue);
+        const usd = displayTier * r.totalBps / 10000;
+        const deltaUsd = usd - bestUsd;
         const slipPct = Math.max(0, (r.slippageBps / maxTotal) * 100);
         const feePct = Math.max(0, (r.feeBps / maxTotal) * 100);
-        const usdCost = state.tier * r.totalBps / 10000;
-        const deltaUsd = usdCost - bestUsd;
-        const deltaHtml = idx === 0
-          ? `<span class="delta-pill delta-best">BEST</span>`
-          : `<span class="delta-pill delta-more">+${fmtUsd(deltaUsd)}</span>`;
+        const fillTxt = r.fillRate < 0.999 ? `partial ${(r.fillRate * 100).toFixed(0)}%` : "100% fill";
         const ciHtml = (r.ciLow !== null && r.ciHigh !== null)
-          ? `95% CI [${r.ciLow.toFixed(2)}, ${r.ciHigh.toFixed(2)}]`
-          : `Quoted spread ${r.spreadBps.toFixed(2)} bps`;
+          ? `<div class="ci-sub">95% CI [${r.ciLow.toFixed(2)}, ${r.ciHigh.toFixed(2)}]</div>`
+          : "";
 
         return `
-          <div class="routing-row ${idx === 0 ? "winner" : ""}">
-            <div class="venue-name-col">
-              <span class="dot" style="background:${vm.color}"></span>
-              <div>
-                <div class="venue-title">${vm.label}</div>
-                <div class="venue-meta">Sweeps <span class="mono">${r.levels.toFixed(1)}</span> lvls · ${(r.fillRate * 100).toFixed(0)}% fill</div>
+          <tr class="${idx === 0 ? "is-best" : ""}" data-venue="${r.venue}" title="Click to view ${vm.rawLabel} orderbook depth">
+            <td>
+              <div class="venue-cell">
+                <span class="v-dot" style="background:${vm.color}"></span>
+                <div>
+                  <div class="v-name">${vm.label}</div>
+                  <div class="v-meta">${r.levels.toFixed(1)} lvl &middot; ${fillTxt}</div>
+                </div>
               </div>
-            </div>
-            <div>
-              <div class="bar-track" title="Slippage: ${r.slippageBps.toFixed(3)} bps + Taker fee: ${r.feeBps.toFixed(1)} bps">
-                <div class="bar-seg" style="width:${slipPct.toFixed(2)}%;background:${vm.color};"></div>
-                <div class="bar-seg" style="width:${feePct.toFixed(2)}%;background:var(--fee-bar);opacity:0.82;"></div>
+            </td>
+            <td class="num"><span class="pay-usd">${fmtUsd(usd)}</span></td>
+            <td class="num">
+              <div class="total-bps">${r.totalBps.toFixed(2)}</div>
+              ${ciHtml}
+            </td>
+            <td>
+              <div class="breakdown-wrap">
+                <div class="brk-track" title="Slippage ${r.slippageBps.toFixed(3)} bps + Taker fee ${r.feeBps.toFixed(2)} bps">
+                  <div class="brk-seg" style="width:${slipPct.toFixed(2)}%;background:${vm.color}"></div>
+                  <div class="brk-seg" style="width:${feePct.toFixed(2)}%;background:var(--fee-bar)"></div>
+                </div>
+                <span class="brk-label">${r.slippageBps.toFixed(2)} + ${r.feeBps.toFixed(2)}</span>
               </div>
-              <div class="venue-meta" style="margin-top:4px;">
-                Slippage <span class="mono">${r.slippageBps.toFixed(3)}</span> + Fee <span class="mono">${r.feeBps.toFixed(1)}</span> bps · ${ciHtml}
-              </div>
-            </div>
-            <div class="cost-col">
-              <div class="cost-main mono">${fmtBps(r.totalBps)} (${fmtUsd(usdCost)})${deltaHtml}</div>
-              <div class="venue-meta">Spread: <span class="mono">${r.spreadBps.toFixed(3)} bps</span></div>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function renderFundingAndArb(fundRows) {
-      const barsEl = document.getElementById("funding-bars");
-      if (!fundRows.length) {
-        barsEl.innerHTML = "<p>No funding data.</p>";
-        return;
-      }
-
-      const maxAbs = Math.max(...fundRows.map((r) => Math.abs(r.avg_annualized_funding_apr_pct)), 5);
-      barsEl.innerHTML = fundRows.map((r) => {
-        const vm = venueMeta(r.venue);
-        const apr = r.avg_annualized_funding_apr_pct;
-        const pct = Math.min(100, (Math.abs(apr) / maxAbs) * 100);
-        const neg = apr < 0;
-        return `
-          <div class="apr-row">
-            <div>
-              <strong>${vm.label}</strong>
-              <span class="venue-meta"> (${r.funding_interval_hours}h)</span>
-            </div>
-            <div class="apr-track">
-              <div class="apr-fill" style="width:${pct.toFixed(1)}%;background:${neg ? "#cf222e" : vm.color};opacity:${neg ? 0.8 : 0.92};"></div>
-            </div>
-            <div class="mono" style="text-align:right;font-weight:700;color:${neg ? "#cf222e" : "var(--text)"};">
-              ${apr >= 0 ? "+" : ""}${apr.toFixed(2)}%
-            </div>
-          </div>
+            </td>
+            <td class="num mono" style="font-size:12px;color:var(--muted);">${r.spreadBps.toFixed(2)}</td>
+            <td class="num">
+              ${idx === 0
+                ? `<span class="vs-best-tag">BEST</span>`
+                : `<span class="vs-more">+${fmtUsd(deltaUsd)}</span>`}
+            </td>
+          </tr>
         `;
       }).join("");
 
-      const selShort = document.getElementById("sel-short");
-      const selLong = document.getElementById("sel-long");
-      const optionsHtml = fundRows.map((r) => {
-        const vm = venueMeta(r.venue);
-        return `<option value="${r.venue}">${vm.label} (${r.avg_annualized_funding_apr_pct >= 0 ? "+" : ""}${r.avg_annualized_funding_apr_pct.toFixed(2)}% APR)</option>`;
-      }).join("");
-
-      selShort.innerHTML = optionsHtml;
-      selLong.innerHTML = optionsHtml;
-      if (state.shortVenue && fundRows.some((r) => r.venue === state.shortVenue)) {
-        selShort.value = state.shortVenue;
-      }
-      if (state.longVenue && fundRows.some((r) => r.venue === state.longVenue)) {
-        selLong.value = state.longVenue;
-      }
-
-      const shortRow = fundRows.find((r) => r.venue === selShort.value) || fundRows[0];
-      const longRow = fundRows.find((r) => r.venue === selLong.value) || fundRows[fundRows.length - 1];
-      const netApr = shortRow.avg_annualized_funding_apr_pct - longRow.avg_annualized_funding_apr_pct;
-      const dailyCarryUsd = state.tier * (netApr / 100) / 365;
-
-      // 4 legs: short entry (sell) + long entry (buy) + short exit (buy) + long exit (sell)
-      const shortEntryBps = getSideCostBps(shortRow.venue, state.symbol, state.tier, "sell");
-      const longEntryBps = getSideCostBps(longRow.venue, state.symbol, state.tier, "buy");
-      const shortExitBps = getSideCostBps(shortRow.venue, state.symbol, state.tier, "buy");
-      const longExitBps = getSideCostBps(longRow.venue, state.symbol, state.tier, "sell");
-      const roundTripBps = shortEntryBps + longEntryBps + shortExitBps + longExitBps;
-      const roundTripUsd = state.tier * roundTripBps / 10000;
-
-      let breakevenBadge = "";
-      if (shortRow.venue === longRow.venue) {
-        breakevenBadge = `<span class="pill-badge warn">Pick two different venues</span>`;
-      } else if (dailyCarryUsd <= 0) {
-        breakevenBadge = `<span class="pill-badge" style="background:var(--bad-bg);color:var(--bad);border-color:#ffcecb;">Negative Carry (Never Breaks Even)</span>`;
-      } else {
-        const days = roundTripUsd / dailyCarryUsd;
-        const cls = days <= 5 ? "good" : "warn";
-        breakevenBadge = `<span class="pill-badge ${cls}">Break-even in ${days.toFixed(1)} days</span>`;
-      }
-
-      document.getElementById("arb-summary").innerHTML = `
-        <div class="arb-kv">
-          <span>Net Funding Carry</span>
-          <strong class="mono" style="color:${netApr > 0 ? "var(--good)" : "var(--bad)"}">${netApr >= 0 ? "+" : ""}${netApr.toFixed(2)}% APR (${fmtUsd(dailyCarryUsd)}/day)</strong>
-        </div>
-        <div class="arb-kv">
-          <span>Entry Cost (Short ${venueMeta(shortRow.venue).rawLabel} + Long ${venueMeta(longRow.venue).rawLabel})</span>
-          <span class="mono">${(shortEntryBps + longEntryBps).toFixed(2)} bps (${fmtUsd(state.tier * (shortEntryBps + longEntryBps) / 10000)})</span>
-        </div>
-        <div class="arb-kv">
-          <span>Exit Cost (Unwind Both Legs)</span>
-          <span class="mono">${(shortExitBps + longExitBps).toFixed(2)} bps (${fmtUsd(state.tier * (shortExitBps + longExitBps) / 10000)})</span>
-        </div>
-        <div class="arb-kv">
-          <span><strong>Total 4-Leg Round-Trip Cost</strong></span>
-          <strong class="mono">${roundTripBps.toFixed(2)} bps (${fmtUsd(roundTripUsd)})</strong>
-        </div>
-        <div class="arb-kv" style="padding-top:8px;">
-          <span>Verdict on ${fmtUsd(state.tier, 0)} ${state.symbol}</span>
-          ${breakevenBadge}
-        </div>
-      `;
+      tbody.querySelectorAll("tr[data-venue]").forEach((tr) => {
+        tr.addEventListener("click", () => {
+          state.ladderVenue = tr.dataset.venue;
+          state.tab = "depth";
+          syncControls();
+          syncUrlParams();
+          renderOrderbookDepth();
+        });
+      });
     }
 
     function renderSlippageCurve() {
       const wrap = document.getElementById("slippage-svg-wrap");
-      const rows = state.data.execution_with_ci.filter((r) => r.symbol === state.symbol);
+      const rows = (state.data?.execution_with_ci || []).filter((r) => r.symbol === state.symbol);
       if (!rows.length) {
-        wrap.innerHTML = "<p>No slippage curve data.</p>";
+        wrap.innerHTML = `<div class="loading-row">No slippage curve data.</div>`;
         return;
       }
 
-      const w = 560, h = 290;
-      const pad = { top: 20, right: 26, bottom: 38, left: 56 };
+      const w = 860, h = 276;
+      const pad = { top: 22, right: 146, bottom: 38, left: 54 };
       const plotW = w - pad.left - pad.right;
       const plotH = h - pad.top - pad.bottom;
 
-      const maxSlip = Math.max(...rows.map((r) => r.slippage_mean_bps), 1.0) * 1.15;
-      const xPos = (idx) => pad.left + 12 + (idx / (PRESET_TIERS.length - 1)) * (plotW - 24);
+      const maxSlip = Math.max(...rows.map((r) => r.slippage_mean_bps || 0), 1.0) * 1.18;
+      const xPos = (idx) => pad.left + 8 + (idx / (PRESET_TIERS.length - 1)) * (plotW - 16);
       const yPos = (val) => pad.top + plotH - (val / maxSlip) * plotH;
 
-      const selTierIdx = PRESET_TIERS.indexOf(state.tier);
-      let selX = xPos(selTierIdx >= 0 ? selTierIdx : 0);
-      if (selTierIdx < 0) {
-        if (state.tier <= PRESET_TIERS[0]) selX = xPos(0);
-        else if (state.tier >= PRESET_TIERS[PRESET_TIERS.length - 1]) selX = xPos(PRESET_TIERS.length - 1);
+      const displayTier = effectiveTier();
+      const selIdx = PRESET_TIERS.indexOf(displayTier);
+      let selX = xPos(selIdx >= 0 ? selIdx : 0);
+      if (selIdx < 0) {
+        if (displayTier <= PRESET_TIERS[0]) selX = xPos(0);
+        else if (displayTier >= PRESET_TIERS[PRESET_TIERS.length - 1]) selX = xPos(PRESET_TIERS.length - 1);
         else {
           for (let i = 0; i < PRESET_TIERS.length - 1; i++) {
-            if (state.tier >= PRESET_TIERS[i] && state.tier <= PRESET_TIERS[i + 1]) {
-              const frac = (Math.log(state.tier) - Math.log(PRESET_TIERS[i])) /
+            if (displayTier >= PRESET_TIERS[i] && displayTier <= PRESET_TIERS[i + 1]) {
+              const frac = (Math.log(displayTier) - Math.log(PRESET_TIERS[i])) /
                 (Math.log(PRESET_TIERS[i + 1]) - Math.log(PRESET_TIERS[i]));
               selX = xPos(i) + frac * (xPos(i + 1) - xPos(i));
               break;
@@ -1383,121 +1791,277 @@
       for (let i = 0; i <= 4; i++) {
         const yVal = (maxSlip * i) / 4;
         const y = yPos(yVal);
-        gridHtml += `<line x1="${pad.left}" y1="${y}" x2="${w - pad.right}" y2="${y}" stroke="#eaeef2" stroke-width="1"/>`;
-        gridHtml += `<text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#6e7781" font-family="ui-monospace,monospace">${yVal.toFixed(1)}</text>`;
+        gridHtml += `<line x1="${pad.left}" y1="${y}" x2="${w - pad.right}" y2="${y}" stroke="var(--line)" stroke-width="1"/>`;
+        gridHtml += `<text x="${pad.left - 10}" y="${y + 4}" text-anchor="end" font-size="10.5" fill="var(--faint)" font-family="Space Mono, monospace">${yVal.toFixed(1)}</text>`;
       }
 
       const xLabels = ["$1k", "$10k", "$50k", "$100k"].map((lbl, idx) => {
         const x = xPos(idx);
+        const active = idx === selIdx;
         return `
-          <line x1="${x}" y1="${pad.top}" x2="${x}" y2="${pad.top + plotH}" stroke="#eaeef2" stroke-width="1"/>
-          <text x="${x}" y="${h - 12}" text-anchor="middle" font-size="11" font-weight="${idx === selTierIdx ? "700" : "500"}" fill="${idx === selTierIdx ? "#0969da" : "#57606a"}">${lbl}</text>
+          <line x1="${x}" y1="${pad.top}" x2="${x}" y2="${pad.top + plotH}" stroke="var(--line)" stroke-width="1" opacity="0.6"/>
+          <text x="${x}" y="${h - 12}" text-anchor="middle" font-size="11" font-weight="${active ? "700" : "400"}" fill="${active ? "var(--accent)" : "var(--muted)"}" font-family="Space Mono, monospace">${lbl}</text>
         `;
       }).join("");
 
-      const activeLine = `<line x1="${selX}" y1="${pad.top}" x2="${selX}" y2="${pad.top + plotH}" stroke="#0969da" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.7"/>`;
+      const activeMarker = `<line x1="${selX}" y1="${pad.top - 4}" x2="${selX}" y2="${pad.top + plotH}" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="4 3"/>`;
 
+      const endLabels = [];
       const linesHtml = VENUE_ORDER.map((venue) => {
         const vm = venueMeta(venue);
         const pts = PRESET_TIERS.map((t, idx) => {
-          const match = rows.find((r) => r.venue === venue && Number(r.size_tier_usd) === t);
-          return match ? { x: xPos(idx), y: yPos(match.slippage_mean_bps), val: match.slippage_mean_bps, tier: t } : null;
+          const m = rows.find((r) => r.venue === venue && Number(r.size_tier_usd) === t);
+          return m && m.slippage_mean_bps !== null
+            ? { x: xPos(idx), y: yPos(m.slippage_mean_bps), val: m.slippage_mean_bps, tier: t }
+            : null;
         }).filter(Boolean);
         if (!pts.length) return "";
-        const pathD = pts.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ");
-        const circles = pts.map((p) => {
-          const r = p.tier === state.tier ? 5.5 : 3.8;
-          return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r}" fill="${vm.color}" stroke="#fff" stroke-width="1.5"><title>${vm.label} ($${p.tier/1000}k): ${p.val.toFixed(3)} bps</title></circle>`;
+        const d = pts.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ");
+        const dots = pts.map((p) => {
+          const r = p.tier === displayTier ? 5 : 3.2;
+          return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r}" fill="${vm.color}" stroke="var(--surface)" stroke-width="1.5"><title>${vm.label} (${fmtUsd(p.tier, 0)}): ${p.val.toFixed(3)} bps</title></circle>`;
         }).join("");
-        return `<path d="${pathD}" fill="none" stroke="${vm.color}" stroke-width="2.4"/>${circles}`;
+        const last = pts[pts.length - 1];
+        endLabels.push({ y: last.y, label: `${vm.label} (${last.val.toFixed(2)})`, color: vm.color });
+        return `<path d="${d}" fill="none" stroke="${vm.color}" stroke-width="2.2" stroke-linejoin="round"/>${dots}`;
       }).join("");
 
-      const legendHtml = VENUE_ORDER.map((v) => {
-        const vm = venueMeta(v);
-        return `<span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--text-muted);"><span class="dot" style="background:${vm.color}"></span>${vm.label}</span>`;
-      }).join("");
+      // Collision-space right-margin labels cleanly
+      endLabels.sort((a, b) => a.y - b.y);
+      const minGap = 17;
+      for (let i = 1; i < endLabels.length; i++) {
+        if (endLabels[i].y - endLabels[i - 1].y < minGap) {
+          endLabels[i].y = endLabels[i - 1].y + minGap;
+        }
+      }
+      const maxLabelY = pad.top + plotH + 6;
+      if (endLabels.length && endLabels[endLabels.length - 1].y > maxLabelY) {
+        endLabels[endLabels.length - 1].y = maxLabelY;
+        for (let i = endLabels.length - 2; i >= 0; i--) {
+          if (endLabels[i + 1].y - endLabels[i].y < minGap) {
+            endLabels[i].y = endLabels[i + 1].y - minGap;
+          }
+        }
+      }
+
+      const labelsHtml = endLabels.map((l) =>
+        `<text x="${w - pad.right + 12}" y="${(l.y + 3.5).toFixed(1)}" font-size="10.5" font-weight="700" fill="${l.color}" font-family="Space Mono, monospace">${l.label}</text>`
+      ).join("");
 
       wrap.innerHTML = `
-        <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:6px;">${legendHtml}</div>
-        <svg viewBox="0 0 ${w} ${h}" width="100%" style="max-height:295px;display:block;">
+        <svg viewBox="0 0 ${w} ${h}" width="100%" style="display:block;min-width:540px;">
           ${gridHtml}
           ${xLabels}
-          ${activeLine}
+          ${activeMarker}
           ${linesHtml}
-          <text x="14" y="${pad.top + plotH / 2}" text-anchor="middle" font-size="11" fill="#57606a" transform="rotate(-90 14 ${pad.top + plotH / 2})">Slippage (bps)</text>
+          ${labelsHtml}
+          <text x="15" y="${pad.top + plotH / 2}" text-anchor="middle" font-size="10.5" fill="var(--faint)" font-family="Space Mono, monospace" transform="rotate(-90 15 ${pad.top + plotH / 2})">SLIPPAGE (BPS)</text>
         </svg>
       `;
     }
 
-    function renderOrderbookLadder() {
-      document.getElementById("ladder-tier-label").textContent = fmtUsd(state.tier, 0);
-      const wrap = document.getElementById("ladder-wrap");
-      const rows = state.data.orderbook_ladder.filter(
-        (r) => r.symbol === state.symbol && r.venue === state.ladderVenue
-      );
-      if (!rows.length) {
-        wrap.innerHTML = "<p>No orderbook levels available.</p>";
+    function renderFundingArb() {
+      const fRows = getFundingRows(state.symbol);
+      const listEl = document.getElementById("funding-list");
+      const ledgerWrap = document.getElementById("arb-ledger-wrap");
+
+      if (!fRows.length) {
+        listEl.innerHTML = `<div class="loading-row">No funding data available.</div>`;
+        ledgerWrap.innerHTML = "";
         return;
       }
 
-      const asks = rows.filter((r) => r.side === "ask").sort((a, b) => b.price - a.price);
-      const bids = rows.filter((r) => r.side === "bid").sort((a, b) => b.price - a.price);
-      const bestAsk = asks.length ? asks[asks.length - 1].price : 0;
-      const bestBid = bids.length ? bids[0].price : 0;
-      const mid = (bestAsk + bestBid) / 2;
-      const spreadBps = mid > 0 ? ((bestAsk - bestBid) / mid) * 10000 : 0;
-
-      const maxLvlUsd = Math.max(...rows.map((r) => r.level_notional_usd), 1);
-
-      const renderSideRows = (list, side) => list.map((r) => {
-        const prevCum = r.cum_notional_usd - r.level_notional_usd;
-        const isSwept = prevCum < state.tier;
-        const barPct = Math.min(100, (r.level_notional_usd / maxLvlUsd) * 100);
-        const barBg = side === "ask" ? "rgba(207, 34, 46, 0.13)" : "rgba(26, 127, 55, 0.13)";
+      const maxAbs = Math.max(...fRows.map((r) => Math.abs(r.avg_annualized_funding_apr_pct || 0)), 5);
+      listEl.innerHTML = fRows.map((r) => {
+        const vm = venueMeta(r.venue);
+        const apr = Number(r.avg_annualized_funding_apr_pct || 0);
+        const bps8 = Number(r.avg_funding_rate_8h_bps || 0);
+        const pct = Math.min(100, (Math.abs(apr) / maxAbs) * 100);
+        const color = apr < 0 ? "var(--loss)" : "var(--gain)";
         return `
-          <tr class="${isSwept ? "swept-row" : ""}">
-            <td class="mono ${side === "ask" ? "ask-px" : "bid-px"}">
-              ${r.price.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 4 })}
-              ${isSwept ? `<span class="swept-tag">SWEPT</span>` : ""}
-            </td>
-            <td class="mono">${r.size.toFixed(4)}</td>
-            <td class="mono" style="background:linear-gradient(to left, ${barBg} ${barPct.toFixed(1)}%, transparent ${barPct.toFixed(1)}%);">${fmtUsd(r.level_notional_usd, 0)}</td>
-            <td class="mono">${fmtUsd(r.cum_notional_usd, 0)}</td>
+          <div class="fund-row">
+            <div>
+              <div class="fund-venue"><span class="v-dot" style="margin-top:0;background:${vm.color}"></span><span>${vm.label}</span></div>
+              <div class="fund-interval">${r.funding_interval_hours}h interval</div>
+            </div>
+            <div class="fund-track">
+              <div class="fund-fill" style="width:${pct.toFixed(1)}%;background:${color};opacity:0.85;"></div>
+            </div>
+            <div class="fund-val" style="color:${color};">
+              ${apr >= 0 ? "+" : ""}${apr.toFixed(2)}%
+              <span class="fund-bps-sub">${bps8 >= 0 ? "+" : ""}${bps8.toFixed(2)} bps/8h</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const selShort = document.getElementById("sel-short");
+      const selLong = document.getElementById("sel-long");
+      const opts = fRows.map((r) => {
+        const vm = venueMeta(r.venue);
+        const apr = Number(r.avg_annualized_funding_apr_pct || 0);
+        return `<option value="${r.venue}">${vm.label} (${apr >= 0 ? "+" : ""}${apr.toFixed(2)}% APR)</option>`;
+      }).join("");
+      selShort.innerHTML = opts;
+      selLong.innerHTML = opts;
+
+      if (state.shortVenue && fRows.some((r) => r.venue === state.shortVenue)) selShort.value = state.shortVenue;
+      else selShort.value = fRows[0].venue;
+      if (state.longVenue && fRows.some((r) => r.venue === state.longVenue)) selLong.value = state.longVenue;
+      else selLong.value = fRows[fRows.length - 1].venue;
+
+      const shortRow = fRows.find((r) => r.venue === selShort.value) || fRows[0];
+      const longRow = fRows.find((r) => r.venue === selLong.value) || fRows[fRows.length - 1];
+      const displayTier = effectiveTier();
+      const netApr = shortRow.avg_annualized_funding_apr_pct - longRow.avg_annualized_funding_apr_pct;
+      const dailyCarry = displayTier * (netApr / 100) / 365;
+
+      const openBps = getSideCostBps(shortRow.venue, state.symbol, displayTier, "sell")
+        + getSideCostBps(longRow.venue, state.symbol, displayTier, "buy");
+      const closeBps = getSideCostBps(shortRow.venue, state.symbol, displayTier, "buy")
+        + getSideCostBps(longRow.venue, state.symbol, displayTier, "sell");
+      const totalBps = openBps + closeBps;
+      const openUsd = displayTier * openBps / 10000;
+      const closeUsd = displayTier * closeBps / 10000;
+      const totalUsd = displayTier * totalBps / 10000;
+
+      let verdictHtml = "";
+      if (shortRow.venue === longRow.venue) {
+        verdictHtml = `<div class="arb-verdict warn">Select two different venues to compare carry</div>`;
+      } else if (dailyCarry <= 0) {
+        verdictHtml = `<div class="arb-verdict bad">Negative carry &mdash; never breaks even</div>`;
+      } else {
+        const days = totalUsd / dailyCarry;
+        const cls = days <= 5 ? "good" : "warn";
+        verdictHtml = `<div class="arb-verdict ${cls}">Break-even in ${days.toFixed(1)} days</div>`;
+      }
+
+      ledgerWrap.innerHTML = `
+        <div class="ledger">
+          <div class="ledger-row">
+            <span class="ledger-key">Net funding carry</span>
+            <span class="ledger-val" style="color:${netApr > 0 ? "var(--gain)" : "var(--loss)"};font-weight:700;">
+              ${dailyCarry >= 0 ? "+" : ""}${fmtUsd(dailyCarry)} / day (${netApr >= 0 ? "+" : ""}${netApr.toFixed(2)}% APR)
+            </span>
+          </div>
+          <div class="ledger-row">
+            <span class="ledger-key">Open both legs (short + long)</span>
+            <span class="ledger-val">-${fmtUsd(openUsd)} (${openBps.toFixed(2)} bps)</span>
+          </div>
+          <div class="ledger-row">
+            <span class="ledger-key">Close both legs (unwind)</span>
+            <span class="ledger-val">-${fmtUsd(closeUsd)} (${closeBps.toFixed(2)} bps)</span>
+          </div>
+          <div class="ledger-row total">
+            <span class="ledger-key">Total 4-leg round-trip cost</span>
+            <span class="ledger-val">-${fmtUsd(totalUsd)} (${totalBps.toFixed(2)} bps)</span>
+          </div>
+        </div>
+        ${verdictHtml}
+      `;
+    }
+
+    function renderOrderbookDepth() {
+      const displayTier = effectiveTier();
+      const ladderRows = (state.data?.orderbook_ladder || []).filter(
+        (r) => r.symbol === state.symbol && r.venue === state.ladderVenue
+      );
+      const bandRows = (state.data?.depth_profile || []).filter(
+        (r) => r.symbol === state.symbol && r.venue === state.ladderVenue
+      );
+
+      // Update band strip
+      const bandsEl = document.getElementById("depth-bands");
+      bandsEl.innerHTML = [5, 10, 25, 50].map((band) => {
+        const match = bandRows.find((b) => Number(b.band_bps) === band);
+        const valStr = match ? fmtUsd(match.depth_mean_usd) : "—";
+        return `<div class="band-cell"><div class="band-label">&plusmn;${band} bps depth</div><div class="band-val">${valStr}</div></div>`;
+      }).join("");
+
+      const grid = document.getElementById("book-grid");
+      const statsEl = document.getElementById("depth-stats");
+      const noteEl = document.getElementById("book-note");
+
+      if (!ladderRows.length) {
+        statsEl.textContent = "No orderbook levels available";
+        grid.innerHTML = `<div class="loading-row" style="grid-column:1 / -1;">No L2 levels available for ${venueMeta(state.ladderVenue).rawLabel} right now.</div>`;
+        noteEl.textContent = "";
+        return;
+      }
+
+      const bids = ladderRows.filter((r) => r.side === "bid").sort((a, b) => b.price - a.price).slice(0, 10);
+      const asks = ladderRows.filter((r) => r.side === "ask").sort((a, b) => a.price - b.price).slice(0, 10);
+      const bestBid = bids[0]?.price || 0;
+      const bestAsk = asks[0]?.price || 0;
+      const mid = (bestBid + bestAsk) / 2;
+      const spreadBps = mid > 0 ? ((bestAsk - bestBid) / mid) * 10000 : 0;
+      statsEl.innerHTML = `Mid <strong>$${fmtPrice(mid)}</strong> &middot; Touch spread <strong>${spreadBps.toFixed(2)} bps</strong>`;
+
+      const maxCum = Math.max(
+        bids.length ? bids[bids.length - 1].cum_notional_usd : 1,
+        asks.length ? asks[asks.length - 1].cum_notional_usd : 1,
+        1
+      );
+
+      const bidRowsHtml = bids.map((r) => {
+        const prevCum = r.cum_notional_usd - r.level_notional_usd;
+        const swept = prevCum < displayTier;
+        const pct = Math.min(100, (r.cum_notional_usd / maxCum) * 100);
+        return `
+          <tr class="${swept ? "swept-bid" : ""}" style="background-image:linear-gradient(to left, var(--gain-soft) ${pct.toFixed(1)}%, transparent ${pct.toFixed(1)}%);">
+            <td class="right">${fmtUsd(r.cum_notional_usd, 0)}</td>
+            <td class="right">${Number(r.size).toFixed(4)}</td>
+            <td class="right px-bid">${swept ? `<span class="swept-mark">SWEPT</span>` : ""}${fmtPrice(r.price)}</td>
           </tr>
         `;
       }).join("");
 
-      wrap.innerHTML = `
-        <table class="ladder-table">
-          <thead>
-            <tr>
-              <th>Price (${state.symbol})</th>
-              <th>Size</th>
-              <th>Level USD</th>
-              <th>Cumulative USD</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${renderSideRows(asks.slice(-6), "ask")}
-            <tr class="ladder-mid-row">
-              <td colspan="4" class="mono">Mid ${mid.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 4 })} · Touch Spread ${spreadBps.toFixed(3)} bps</td>
-            </tr>
-            ${renderSideRows(bids.slice(0, 6), "bid")}
-          </tbody>
-        </table>
+      const askRowsHtml = asks.map((r) => {
+        const prevCum = r.cum_notional_usd - r.level_notional_usd;
+        const swept = prevCum < displayTier;
+        const pct = Math.min(100, (r.cum_notional_usd / maxCum) * 100);
+        return `
+          <tr class="${swept ? "swept-ask" : ""}" style="background-image:linear-gradient(to right, var(--loss-soft) ${pct.toFixed(1)}%, transparent ${pct.toFixed(1)}%);">
+            <td class="left px-ask">${fmtPrice(r.price)}${swept ? `<span class="swept-mark">SWEPT</span>` : ""}</td>
+            <td class="right">${Number(r.size).toFixed(4)}</td>
+            <td class="right">${fmtUsd(r.cum_notional_usd, 0)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      grid.innerHTML = `
+        <div class="book-table-wrap">
+          <div class="book-side-head bid"><span>Bids &middot; Sell side</span><span>Top ${bids.length}</span></div>
+          <table class="book-table">
+            <thead>
+              <tr><th class="right">Cumulative $</th><th class="right">Size</th><th class="right">Bid Price</th></tr>
+            </thead>
+            <tbody>${bidRowsHtml}</tbody>
+          </table>
+        </div>
+        <div class="book-table-wrap">
+          <div class="book-side-head ask"><span>Asks &middot; Buy side</span><span>Top ${asks.length}</span></div>
+          <table class="book-table">
+            <thead>
+              <tr><th class="left">Ask Price</th><th class="right">Size</th><th class="right">Cumulative $</th></tr>
+            </thead>
+            <tbody>${askRowsHtml}</tbody>
+          </table>
+        </div>
       `;
+
+      noteEl.textContent = `Highlighted rows (SWEPT) are consumed by a ${fmtUsd(displayTier, 0)} ${state.symbol} market order on ${venueMeta(state.ladderVenue).label}.`;
     }
 
     function renderAll() {
       if (!state.data) return;
-      renderHeaderBadges();
+      renderStatusAndFooter();
       const execRows = getExecutionRows(state.symbol, state.tier, state.side);
-      const fundRows = getFundingRows(state.symbol);
-      renderKPIs(execRows, fundRows);
-      renderRouting(execRows);
-      renderFundingAndArb(fundRows);
+      renderVerdict(execRows);
+      renderExecTable(execRows);
       renderSlippageCurve();
-      renderOrderbookLadder();
+      renderFundingArb();
+      renderOrderbookDepth();
     }
 
     async function fetchJsonSafe(url) {
@@ -1512,9 +2076,9 @@
 
     async function loadData(resetArb = false) {
       const errBox = document.getElementById("error-box");
-      const btnRefresh = document.getElementById("btn-refresh");
+      const refreshBtn = document.getElementById("btn-refresh");
       errBox.style.display = "none";
-      btnRefresh.disabled = true;
+      refreshBtn.disabled = true;
 
       try {
         if (state.mode === "live" && state.liveAvailable) {
@@ -1522,7 +2086,7 @@
             state.data = await fetchJsonSafe("/api/live");
           } catch (liveErr) {
             if (liveErr.status === 404) {
-              // Local Python make ui server does not expose /api/live; fall back transparently
+              // Local Python make ui server fallback
               state.liveAvailable = false;
               state.mode = "benchmark";
               document.getElementById("ctrl-mode").style.display = "none";
@@ -1544,24 +2108,23 @@
         }
 
         if (resetArb || !state.shortVenue) ensureDefaultArbSelection();
-        syncControlButtons();
+        syncControls();
         syncUrlParams();
         renderAll();
       } catch (err) {
-        errBox.textContent = `Failed to load benchmark data: ${err.message}`;
+        errBox.textContent = `Could not load data (${err.message}). Click refresh to retry.`;
         errBox.style.display = "block";
       } finally {
-        btnRefresh.disabled = false;
+        refreshBtn.disabled = false;
       }
     }
 
     function wireControls() {
       document.querySelectorAll("#ctrl-mode button").forEach((btn) => {
         btn.addEventListener("click", () => {
-          const nextMode = btn.dataset.val;
-          if (nextMode === state.mode) return;
-          state.mode = nextMode;
-          syncControlButtons();
+          if (btn.dataset.val === state.mode) return;
+          state.mode = btn.dataset.val;
+          syncControls();
           syncUrlParams();
           loadData(true);
         });
@@ -1570,9 +2133,18 @@
       document.querySelectorAll("#ctrl-symbol button").forEach((btn) => {
         btn.addEventListener("click", () => {
           state.symbol = btn.dataset.val;
-          syncControlButtons();
-          syncUrlParams();
           ensureDefaultArbSelection();
+          syncControls();
+          syncUrlParams();
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll("#ctrl-side button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.side = btn.dataset.val;
+          syncControls();
+          syncUrlParams();
           renderAll();
         });
       });
@@ -1581,15 +2153,15 @@
         btn.addEventListener("click", () => {
           state.tier = Number(btn.dataset.val);
           state.customTier = false;
-          syncControlButtons();
+          syncControls();
           syncUrlParams();
           renderAll();
         });
       });
 
-      const customTierEl = document.getElementById("ctrl-custom-tier");
-      customTierEl.addEventListener("input", () => {
-        const val = Number(customTierEl.value);
+      const customEl = document.getElementById("ctrl-custom-tier");
+      customEl.addEventListener("input", () => {
+        const val = Number(customEl.value);
         if (Number.isFinite(val) && val >= 100 && val <= 5000000) {
           state.tier = Math.round(val);
           state.customTier = !PRESET_TIERS.includes(state.tier);
@@ -1601,32 +2173,31 @@
         }
       });
 
-      document.querySelectorAll("#ctrl-side button").forEach((btn) => {
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
-          state.side = btn.dataset.val;
-          syncControlButtons();
+          state.tab = btn.dataset.tab;
+          syncControls();
           syncUrlParams();
-          renderAll();
+          if (state.tab === "execution") renderSlippageCurve();
         });
       });
 
       document.querySelectorAll("#ctrl-ladder-venue button").forEach((btn) => {
         btn.addEventListener("click", () => {
-          document.querySelectorAll("#ctrl-ladder-venue button").forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
           state.ladderVenue = btn.dataset.val;
-          renderOrderbookLadder();
+          syncControls();
+          renderOrderbookDepth();
         });
       });
 
       document.getElementById("sel-short").addEventListener("change", (e) => {
         state.shortVenue = e.target.value;
-        renderFundingAndArb(getFundingRows(state.symbol));
+        renderFundingArb();
       });
 
       document.getElementById("sel-long").addEventListener("change", (e) => {
         state.longVenue = e.target.value;
-        renderFundingAndArb(getFundingRows(state.symbol));
+        renderFundingArb();
       });
 
       document.getElementById("btn-copy-link").addEventListener("click", async () => {
@@ -1634,19 +2205,23 @@
         syncUrlParams();
         try {
           await navigator.clipboard.writeText(window.location.href);
-          btn.textContent = "Copied!";
-          setTimeout(() => { btn.textContent = "Copy Link"; }, 1400);
+          btn.textContent = "Copied";
         } catch {
           btn.textContent = "Copy URL";
-          setTimeout(() => { btn.textContent = "Copy Link"; }, 1400);
         }
+        setTimeout(() => { btn.textContent = "Copy link"; }, 1400);
+      });
+
+      document.getElementById("btn-theme").addEventListener("click", () => {
+        applyTheme(getTheme() === "dark" ? "light" : "dark");
       });
 
       document.getElementById("btn-refresh").addEventListener("click", () => loadData(false));
     }
 
+    document.getElementById("btn-theme").textContent = getTheme() === "dark" ? "Light" : "Dark";
     readInitialUrlParams();
-    syncControlButtons();
+    syncControls();
     wireControls();
     loadData(true);
   </script>
