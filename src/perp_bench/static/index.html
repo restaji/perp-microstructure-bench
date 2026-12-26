@@ -61,6 +61,7 @@
     }
 
     :root[data-theme="dark"] {
+      color-scheme: dark;
       /* Dark editorial terminal */
       --bg: #141418;
       --surface: #1c1c23;
@@ -339,6 +340,13 @@
       color: var(--ink);
       outline: none;
       font-variant-numeric: tabular-nums;
+      -moz-appearance: textfield;
+    }
+
+    .custom-tier-input::-webkit-outer-spin-button,
+    .custom-tier-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
     }
 
     .custom-tier-input::placeholder {
@@ -739,7 +747,7 @@
 
     .fund-row {
       display: grid;
-      grid-template-columns: 138px 1fr 90px;
+      grid-template-columns: 176px 1fr 94px;
       align-items: center;
       gap: 12px;
     }
@@ -751,6 +759,7 @@
       font-family: var(--serif);
       font-size: 14.5px;
       font-weight: 600;
+      white-space: nowrap;
     }
 
     .fund-interval {
@@ -813,7 +822,7 @@
       background: var(--surface-alt);
       color: var(--ink);
       font-family: var(--mono);
-      font-size: 12px;
+      font-size: 11.5px;
       cursor: pointer;
     }
 
@@ -1014,9 +1023,22 @@
       font-size: 9px;
       font-weight: 700;
       letter-spacing: 0.05em;
-      color: var(--accent);
+      color: #7c5612;
       margin-left: 6px;
       margin-right: 6px;
+    }
+
+    :root[data-theme="dark"] .swept-mark {
+      color: var(--accent);
+    }
+
+    .mobile-scroll-hint {
+      display: none;
+      margin-top: 6px;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--faint);
+      text-align: right;
     }
 
     .book-note {
@@ -1055,9 +1077,15 @@
 
     .footer-links {
       display: flex;
-      gap: 14px;
+      gap: 10px;
       flex-wrap: wrap;
+      align-items: center;
       white-space: nowrap;
+    }
+
+    .footer-sep {
+      color: var(--line-strong);
+      user-select: none;
     }
 
     /* ---------- Loading State ---------- */
@@ -1098,8 +1126,11 @@
         grid-template-columns: 1fr;
       }
       .fund-row {
-        grid-template-columns: 118px 1fr 78px;
+        grid-template-columns: 140px 1fr 82px;
         gap: 8px;
+      }
+      .mobile-scroll-hint {
+        display: block;
       }
       .tabs {
         gap: 20px;
@@ -1164,7 +1195,7 @@
         </div>
         <div class="custom-size-wrap" title="Enter any notional USD size in Live mode">
           <span class="custom-size-prefix">$</span>
-          <input id="ctrl-custom-tier" class="custom-tier-input" type="number" min="100" max="5000000" step="100" placeholder="Custom $" />
+          <input id="ctrl-custom-tier" class="custom-tier-input" type="number" min="100" max="5000000" step="100" placeholder="Custom" />
         </div>
         <span id="custom-tier-hint" class="custom-tier-hint">Switch to Live for custom $</span>
       </div>
@@ -1208,6 +1239,7 @@
           </tbody>
         </table>
       </div>
+      <div class="mobile-scroll-hint">&larr; Scroll table horizontally &rarr;</div>
       <div class="breakdown-legend">
         <div class="legend-pair">
           <span><span class="swatch" style="background:var(--v-hyperliquid);"></span>Slippage (venue color)</span>
@@ -1288,8 +1320,11 @@
       </div>
       <div class="footer-links">
         <a href="https://x.com/rztaji" target="_blank" rel="noopener noreferrer">Bre Syarestaji (@rztaji)</a>
+        <span class="footer-sep">&middot;</span>
         <a href="https://self-journey-one.vercel.app/" target="_blank" rel="noopener noreferrer">Portfolio</a>
+        <span class="footer-sep">&middot;</span>
         <a href="https://github.com/restaji/perp-microstructure-bench" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <span class="footer-sep">&middot;</span>
         <a href="https://dune.com/restaji" target="_blank" rel="noopener noreferrer">Dune</a>
       </div>
     </footer>
@@ -1676,7 +1711,7 @@
 
       document.getElementById("verdict-headline").innerHTML =
         `<span class="hl-venue" style="color:${bestMeta.color}">${bestMeta.label}</span> is cheapest to ${actionText} ` +
-        `<span class="hl-cost">${fmtUsd(bestUsd)}</span>` +
+        `<span class="hl-cost">${fmtUsd(bestUsd)}</span> ` +
         `<span class="hl-bps">(${best.totalBps.toFixed(2)} bps)</span>`;
 
       document.getElementById("verdict-sub").innerHTML =
@@ -1760,8 +1795,8 @@
         return;
       }
 
-      const w = 860, h = 276;
-      const pad = { top: 22, right: 146, bottom: 38, left: 54 };
+      const w = 900, h = 280;
+      const pad = { top: 22, right: 204, bottom: 38, left: 54 };
       const plotW = w - pad.left - pad.right;
       const plotH = h - pad.top - pad.bottom;
 
@@ -1849,7 +1884,7 @@
       ).join("");
 
       wrap.innerHTML = `
-        <svg viewBox="0 0 ${w} ${h}" width="100%" style="display:block;min-width:540px;">
+        <svg viewBox="0 0 ${w} ${h}" width="100%" style="display:block;height:auto;">
           ${gridHtml}
           ${xLabels}
           ${activeMarker}
@@ -1900,7 +1935,8 @@
       const opts = fRows.map((r) => {
         const vm = venueMeta(r.venue);
         const apr = Number(r.avg_annualized_funding_apr_pct || 0);
-        return `<option value="${r.venue}">${vm.label} (${apr >= 0 ? "+" : ""}${apr.toFixed(2)}% APR)</option>`;
+        const shortName = vm.label.replace(" Futures", "");
+        return `<option value="${r.venue}">${shortName} (${apr >= 0 ? "+" : ""}${apr.toFixed(2)}%)</option>`;
       }).join("");
       selShort.innerHTML = opts;
       selLong.innerHTML = opts;
