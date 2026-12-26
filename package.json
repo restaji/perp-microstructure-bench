@@ -1,0 +1,11 @@
+{
+  "name": "perp-microstructure-bench-web",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "test:web": "node --test tests/live_api.test.mjs"
+  }
+}

@@ -169,6 +169,13 @@ make analyze
 make ui
 ```
 
+### Live Public Web Tool (Vercel)
+The explorer is also deployable as a zero-dependency live public web tool on Vercel (`vercel.json`, `api/live.mjs`, `public/`):
+- **Live Orderbooks Mode (`/api/live`):** Concurrently polls public L2 orderbooks and funding metadata from Hyperliquid, dYdX v4, Orderly (WebSocket + REST), and Binance Futures (mainnet with automatic `testnet_fallback`), caching responses at the edge (`s-maxage=15, stale-while-revalidate=30`).
+- **Custom Order Size:** Enter any notional USD size (`$100`–`$5M`) in Live mode for instant client-side walk-the-book slippage, USD savings, 4-leg funding arbitrage break-even, and swept orderbook ladder highlighting.
+- **15-Round dbt Benchmark Mode (`/data/benchmark.json`):** Switch anytime to the precomputed `dbt-duckdb` benchmark with 5,000-resample 95% bootstrap CIs and SQL parity badge.
+- **Shareable Links:** Asset, order size, trade side, and mode sync directly to URL query parameters (`?asset=BTC&size=50000&side=avg&mode=live`).
+
 ### Interactive Local Dashboard (`make ui`)
 Launch the built-in zero-dependency web dashboard (`http://127.0.0.1:8501`) to explore results interactively:
 - **Smart Order Routing Breakdown:** Compare slippage vs. taker fee in both `bps` and `$ USD` across `$1k / $10k / $50k / $100k` and Buy/Sell/Avg modes.
@@ -196,6 +203,10 @@ make lint
 ```
 perp-microstructure-bench/
 ├── .github/workflows/ci.yml           # Lint, pytest, synthetic seed, dbt build, analytics CI
+├── api/live.mjs                       # Zero-dependency Vercel serverless live orderbook & funding API
+├── package.json                       # Node engine & `npm run test:web` script
+├── vercel.json                        # Vercel static + serverless function configuration
+├── public/                            # Static web output (index.html, og-preview.png, data/benchmark.json)
 ├── Makefile                           # Standardized pipeline & dev commands
 ├── pyproject.toml                     # Package metadata, dependencies, ruff & pytest config
 ├── data/.gitkeep                      # Local Parquet & DuckDB warehouse directory (gitignored outputs)

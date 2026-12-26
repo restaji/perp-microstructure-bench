@@ -3,7 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>perp-microstructure-bench — Execution &amp; Funding Explorer</title>
+  <title>perp-microstructure-bench — Live Perp DEX Execution &amp; Funding Explorer</title>
+  <meta name="description" content="Compare live walk-the-book slippage, taker fees, orderbook depth, and funding arb break-even across Hyperliquid, dYdX v4, Orderly, and Binance Futures." />
+  <meta property="og:title" content="perp-microstructure-bench — Live Perp DEX Execution Cost &amp; Funding Explorer" />
+  <meta property="og:description" content="Compare live walk-the-book slippage, taker fees, and funding arb break-even across Hyperliquid, dYdX v4, Orderly, and Binance Futures." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="/og-preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:creator" content="@rztaji" />
+  <meta name="twitter:title" content="perp-microstructure-bench — Live Perp DEX Execution Cost &amp; Funding Explorer" />
+  <meta name="twitter:description" content="Compare live walk-the-book slippage, taker fees, and funding arb break-even across Hyperliquid, dYdX v4, Orderly, and Binance Futures." />
+  <meta name="twitter:image" content="/og-preview.png" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23009E73'/><path d='M7 22l6-7 5 4 7-9' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
   <style>
     :root {
@@ -110,6 +120,66 @@
       transition: background 0.15s ease;
     }
     .btn-refresh:hover { background: #f0f3f6; }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #1a7f37;
+      display: inline-block;
+      animation: pulse 1.8s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .custom-tier-input {
+      width: 112px;
+      padding: 5px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: var(--mono);
+    }
+    .custom-tier-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(9, 105, 218, 0.15);
+    }
+    .custom-tier-hint {
+      font-size: 11px;
+      color: var(--warn);
+      display: none;
+    }
+
+    .site-footer {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .site-footer a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .site-footer a:hover { text-decoration: underline; }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
 
     .filter-bar {
       position: sticky;
@@ -563,10 +633,16 @@
         <p>Interactive explorer for cross-venue execution cost, liquidity depth, and funding rate arbitrage</p>
       </div>
       <div class="status-row">
+        <div class="seg" id="ctrl-mode">
+          <button data-val="live" class="active" type="button">Live Orderbooks</button>
+          <button data-val="benchmark" type="button">15-Round dbt Benchmark</button>
+        </div>
         <span id="badge-snapshots" class="pill-badge">Loading...</span>
-        <span id="badge-parity" class="pill-badge good">SQL Parity</span>
+        <span id="badge-parity" class="pill-badge good" style="display:none;">SQL Parity</span>
         <span id="badge-provenance" class="pill-badge warn" style="display:none;"></span>
-        <button id="btn-refresh" class="btn-refresh" type="button">Refresh Data</button>
+        <span id="badge-errors" class="pill-badge warn" style="display:none;"></span>
+        <button id="btn-copy-link" class="btn-refresh" type="button">Copy Link</button>
+        <button id="btn-refresh" class="btn-refresh" type="button">Refresh Live</button>
       </div>
     </header>
 
@@ -591,6 +667,8 @@
           <button data-val="50000" type="button">$50k</button>
           <button data-val="100000" class="active" type="button">$100k</button>
         </div>
+        <input id="ctrl-custom-tier" class="custom-tier-input" type="number" min="100" max="5000000" step="100" placeholder="Custom $" title="Enter any notional USD size (live mode)" />
+        <span id="custom-tier-hint" class="custom-tier-hint">Switch to Live for custom $</span>
       </div>
 
       <div class="filter-group">
@@ -733,21 +811,84 @@
         </div>
       </div>
     </section>
+
+    <footer class="site-footer">
+      <div>
+        Built by <a href="https://x.com/rztaji" target="_blank" rel="noopener noreferrer">Bre Syarestaji (@rztaji)</a> · Public market data only (Hyperliquid, dYdX v4, Orderly, Binance Futures)
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/restaji/perp-microstructure-bench" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
+        <a href="https://self-journey-one.vercel.app/" target="_blank" rel="noopener noreferrer">Portfolio</a>
+        <a href="https://dune.com/restaji" target="_blank" rel="noopener noreferrer">Dune Analytics</a>
+      </div>
+    </footer>
   </div>
 
   <script>
     const VENUE_ORDER = ["hyperliquid", "binance", "orderly", "dydx"];
-    const TIERS = [1000, 10000, 50000, 100000];
+    const PRESET_TIERS = [1000, 10000, 50000, 100000];
 
     const state = {
       data: null,
+      mode: "live",
+      liveAvailable: true,
       symbol: "BTC",
       tier: 100000,
+      customTier: false,
       side: "avg",
       ladderVenue: "hyperliquid",
       shortVenue: null,
       longVenue: null,
     };
+
+    function readInitialUrlParams() {
+      const params = new URLSearchParams(window.location.search);
+      const asset = (params.get("asset") || "").toUpperCase();
+      if (["BTC", "ETH", "SOL"].includes(asset)) state.symbol = asset;
+
+      const size = Number(params.get("size"));
+      if (Number.isFinite(size) && size >= 100 && size <= 5000000) {
+        state.tier = Math.round(size);
+        state.customTier = !PRESET_TIERS.includes(state.tier);
+      }
+
+      const side = (params.get("side") || "").toLowerCase();
+      if (["avg", "buy", "sell"].includes(side)) state.side = side;
+
+      const mode = (params.get("mode") || "").toLowerCase();
+      if (["live", "benchmark"].includes(mode)) state.mode = mode;
+    }
+
+    function syncUrlParams() {
+      const params = new URLSearchParams();
+      params.set("asset", state.symbol);
+      params.set("size", String(state.tier));
+      params.set("side", state.side);
+      if (state.liveAvailable) params.set("mode", state.mode);
+      const qs = params.toString();
+      const target = `${window.location.pathname}?${qs}`;
+      window.history.replaceState(null, "", target);
+    }
+
+    function syncControlButtons() {
+      document.querySelectorAll("#ctrl-symbol button").forEach((b) => {
+        b.classList.toggle("active", b.dataset.val === state.symbol);
+      });
+      document.querySelectorAll("#ctrl-tier button").forEach((b) => {
+        b.classList.toggle("active", !state.customTier && Number(b.dataset.val) === state.tier);
+      });
+      document.querySelectorAll("#ctrl-side button").forEach((b) => {
+        b.classList.toggle("active", b.dataset.val === state.side);
+      });
+      document.querySelectorAll("#ctrl-mode button").forEach((b) => {
+        b.classList.toggle("active", b.dataset.val === state.mode);
+      });
+      const customEl = document.getElementById("ctrl-custom-tier");
+      if (state.customTier) customEl.value = String(state.tier);
+      else if (document.activeElement !== customEl) customEl.value = "";
+      document.getElementById("btn-refresh").textContent =
+        state.mode === "live" && state.liveAvailable ? "Refresh Live" : "Refresh Data";
+    }
 
     function fmtUsd(val, decimals = 2) {
       if (val === null || val === undefined || Number.isNaN(val)) return "—";
@@ -764,6 +905,13 @@
       return `${Number(val).toFixed(digits)} bps`;
     }
 
+    function fmtUtcTime(isoStr) {
+      if (!isoStr) return "";
+      const d = new Date(isoStr);
+      if (Number.isNaN(d.getTime())) return "";
+      return d.toISOString().slice(11, 19) + " UTC";
+    }
+
     function venueMeta(venue) {
       const v = state.data?.meta?.venues?.[venue] || {};
       const isTestnet = v.data_source === "testnet_fallback";
@@ -777,8 +925,107 @@
       };
     }
 
+    function computeWalkTheBookJs(levels, notionalUsd, side, midPrice) {
+      let remaining = Number(notionalUsd);
+      let filledNotional = 0;
+      let filledBase = 0;
+      let levelsConsumed = 0;
+      for (const [price, size] of levels) {
+        if (price <= 0 || size <= 0 || remaining <= 1e-12) continue;
+        const lvlNotional = price * size;
+        const take = Math.min(lvlNotional, remaining);
+        filledNotional += take;
+        filledBase += take / price;
+        remaining -= take;
+        levelsConsumed += 1;
+        if (remaining <= 1e-12) break;
+      }
+      if (filledBase <= 0) return null;
+      const vwap = filledNotional / filledBase;
+      const slippageBps = side === "buy"
+        ? ((vwap - midPrice) / midPrice) * 10000
+        : ((midPrice - vwap) / midPrice) * 10000;
+      return {
+        slippageBps,
+        levelsConsumed,
+        fillRate: Math.min(1, filledNotional / notionalUsd),
+        isFullFill: filledNotional >= notionalUsd - 1e-6,
+      };
+    }
+
+    function hasLiveBooks() {
+      return Boolean(state.data?.orderbook_books?.[state.symbol]);
+    }
+
+    function computeLiveExecutionRows(symbol, tier, side) {
+      const booksByVenue = state.data?.orderbook_books?.[symbol] || {};
+      const rows = [];
+      for (const [venue, book] of Object.entries(booksByVenue)) {
+        const bids = book.bids || [];
+        const asks = book.asks || [];
+        if (!bids.length || !asks.length) continue;
+        const bestBid = bids[0][0];
+        const bestAsk = asks[0][0];
+        const mid = (bestBid + bestAsk) / 2;
+        const spreadBps = ((bestAsk - bestBid) / mid) * 10000;
+        const feeBps = Number(book.taker_fee_bps ?? venueMeta(venue).feeBps);
+
+        if (side === "avg") {
+          const b = computeWalkTheBookJs(asks, tier, "buy", mid);
+          const s = computeWalkTheBookJs(bids, tier, "sell", mid);
+          const legs = [b, s].filter(Boolean);
+          if (!legs.length) continue;
+          const slip = legs.reduce((acc, x) => acc + x.slippageBps, 0) / legs.length;
+          const lvls = legs.reduce((acc, x) => acc + x.levelsConsumed, 0) / legs.length;
+          const fillRate = legs.reduce((acc, x) => acc + (x.isFullFill ? 1 : 0), 0) / legs.length;
+          rows.push({
+            venue,
+            slippageBps: slip,
+            feeBps,
+            totalBps: slip + feeBps,
+            ciLow: null,
+            ciHigh: null,
+            spreadBps,
+            levels: lvls,
+            fillRate,
+          });
+        } else {
+          const w = computeWalkTheBookJs(side === "buy" ? asks : bids, tier, side, mid);
+          if (!w) continue;
+          rows.push({
+            venue,
+            slippageBps: w.slippageBps,
+            feeBps,
+            totalBps: w.slippageBps + feeBps,
+            ciLow: null,
+            ciHigh: null,
+            spreadBps,
+            levels: w.levelsConsumed,
+            fillRate: w.isFullFill ? 1 : 0,
+          });
+        }
+      }
+      return rows.sort((a, b) => a.totalBps - b.totalBps);
+    }
+
     function getExecutionRows(symbol, tier, side) {
       if (!state.data) return [];
+      const isPreset = PRESET_TIERS.includes(tier);
+      const hintEl = document.getElementById("custom-tier-hint");
+      if (!isPreset && hasLiveBooks()) {
+        hintEl.style.display = "none";
+        return computeLiveExecutionRows(symbol, tier, side);
+      }
+      if (!isPreset && !hasLiveBooks()) {
+        hintEl.style.display = "inline";
+        const nearest = PRESET_TIERS.reduce((best, t) =>
+          Math.abs(t - tier) < Math.abs(best - tier) ? t : best
+        , PRESET_TIERS[0]);
+        tier = nearest;
+      } else {
+        hintEl.style.display = "none";
+      }
+
       if (side === "avg") {
         const ciRows = state.data.execution_with_ci.filter(
           (r) => r.symbol === symbol && Number(r.size_tier_usd) === tier
@@ -829,8 +1076,19 @@
     }
 
     function getSideCostBps(venue, symbol, tier, side) {
+      if (!PRESET_TIERS.includes(tier) && hasLiveBooks()) {
+        const book = state.data.orderbook_books[symbol]?.[venue];
+        if (book && book.bids?.length && book.asks?.length) {
+          const mid = (book.bids[0][0] + book.asks[0][0]) / 2;
+          const w = computeWalkTheBookJs(side === "buy" ? book.asks : book.bids, tier, side, mid);
+          if (w) return w.slippageBps + Number(book.taker_fee_bps ?? venueMeta(venue).feeBps);
+        }
+      }
+      const lookupTier = PRESET_TIERS.includes(tier)
+        ? tier
+        : PRESET_TIERS.reduce((best, t) => Math.abs(t - tier) < Math.abs(best - tier) ? t : best, PRESET_TIERS[0]);
       const row = state.data.execution_by_side.find(
-        (r) => r.venue === venue && r.symbol === symbol && Number(r.size_tier_usd) === tier && r.side === side
+        (r) => r.venue === venue && r.symbol === symbol && Number(r.size_tier_usd) === lookupTier && r.side === side
       );
       return row ? row.avg_total_execution_cost_bps : 0;
     }
@@ -845,7 +1103,22 @@
 
     function renderHeaderBadges() {
       const meta = state.data.meta;
-      document.getElementById("badge-snapshots").textContent = `${meta.n_snapshots} rounds · 4 venues · BTC/ETH/SOL`;
+      const snapEl = document.getElementById("badge-snapshots");
+      const activeVenues = Object.keys(meta.data_sources || {}).length || 4;
+      if (meta.mode === "live") {
+        const tStr = fmtUtcTime(meta.generated_at_utc);
+        const latTitle = Object.entries(meta.latencies_ms || {})
+          .map(([v, ms]) => `${venueMeta(v).rawLabel}: ${ms}ms`)
+          .join(" | ");
+        snapEl.className = "pill-badge good";
+        snapEl.title = latTitle ? `Live fetch latency — ${latTitle}` : "Live exchange orderbooks";
+        snapEl.innerHTML = `<span class="live-dot"></span><span>LIVE · ${activeVenues} venues${tStr ? " · " + tStr : ""}</span>`;
+      } else {
+        snapEl.className = "pill-badge";
+        snapEl.title = "Historical 15-round dbt-duckdb benchmark snapshot";
+        snapEl.textContent = `${meta.n_snapshots} rounds · ${activeVenues} venues · BTC/ETH/SOL`;
+      }
+
       const parityEl = document.getElementById("badge-parity");
       if (meta.parity_check) {
         parityEl.textContent = `Parity ${meta.parity_check.status} (diff ${Number(meta.parity_check.max_total_cost_diff_bps).toExponential(2)} bps)`;
@@ -863,6 +1136,16 @@
         provEl.style.display = "inline-flex";
       } else {
         provEl.style.display = "none";
+      }
+
+      const errEntries = Object.entries(meta.venue_errors || {});
+      const errBadge = document.getElementById("badge-errors");
+      if (errEntries.length) {
+        errBadge.textContent = `Unavailable: ${errEntries.map(([v]) => venueMeta(v).rawLabel).join(", ")}`;
+        errBadge.title = errEntries.map(([v, msg]) => `${v}: ${msg}`).join(" | ");
+        errBadge.style.display = "inline-flex";
+      } else {
+        errBadge.style.display = "none";
       }
     }
 
@@ -1076,11 +1359,25 @@
       const plotH = h - pad.top - pad.bottom;
 
       const maxSlip = Math.max(...rows.map((r) => r.slippage_mean_bps), 1.0) * 1.15;
-      const xPos = (idx) => pad.left + 12 + (idx / (TIERS.length - 1)) * (plotW - 24);
+      const xPos = (idx) => pad.left + 12 + (idx / (PRESET_TIERS.length - 1)) * (plotW - 24);
       const yPos = (val) => pad.top + plotH - (val / maxSlip) * plotH;
 
-      const selTierIdx = TIERS.indexOf(state.tier);
-      const selX = xPos(selTierIdx >= 0 ? selTierIdx : 0);
+      const selTierIdx = PRESET_TIERS.indexOf(state.tier);
+      let selX = xPos(selTierIdx >= 0 ? selTierIdx : 0);
+      if (selTierIdx < 0) {
+        if (state.tier <= PRESET_TIERS[0]) selX = xPos(0);
+        else if (state.tier >= PRESET_TIERS[PRESET_TIERS.length - 1]) selX = xPos(PRESET_TIERS.length - 1);
+        else {
+          for (let i = 0; i < PRESET_TIERS.length - 1; i++) {
+            if (state.tier >= PRESET_TIERS[i] && state.tier <= PRESET_TIERS[i + 1]) {
+              const frac = (Math.log(state.tier) - Math.log(PRESET_TIERS[i])) /
+                (Math.log(PRESET_TIERS[i + 1]) - Math.log(PRESET_TIERS[i]));
+              selX = xPos(i) + frac * (xPos(i + 1) - xPos(i));
+              break;
+            }
+          }
+        }
+      }
 
       let gridHtml = "";
       for (let i = 0; i <= 4; i++) {
@@ -1102,7 +1399,7 @@
 
       const linesHtml = VENUE_ORDER.map((venue) => {
         const vm = venueMeta(venue);
-        const pts = TIERS.map((t, idx) => {
+        const pts = PRESET_TIERS.map((t, idx) => {
           const match = rows.find((r) => r.venue === venue && Number(r.size_tier_usd) === t);
           return match ? { x: xPos(idx), y: yPos(match.slippage_mean_bps), val: match.slippage_mean_bps, tier: t } : null;
         }).filter(Boolean);
@@ -1203,27 +1500,78 @@
       renderOrderbookLadder();
     }
 
-    async function loadOverview(resetArb = false) {
+    async function fetchJsonSafe(url) {
+      const res = await fetch(url);
+      if (!res.ok) {
+        const err = new Error(`HTTP ${res.status}`);
+        err.status = res.status;
+        throw err;
+      }
+      return res.json();
+    }
+
+    async function loadData(resetArb = false) {
       const errBox = document.getElementById("error-box");
+      const btnRefresh = document.getElementById("btn-refresh");
       errBox.style.display = "none";
+      btnRefresh.disabled = true;
+
       try {
-        const res = await fetch("/api/overview");
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        state.data = await res.json();
+        if (state.mode === "live" && state.liveAvailable) {
+          try {
+            state.data = await fetchJsonSafe("/api/live");
+          } catch (liveErr) {
+            if (liveErr.status === 404) {
+              // Local Python make ui server does not expose /api/live; fall back transparently
+              state.liveAvailable = false;
+              state.mode = "benchmark";
+              document.getElementById("ctrl-mode").style.display = "none";
+              state.data = await fetchJsonSafe("/api/overview");
+            } else {
+              throw liveErr;
+            }
+          }
+        } else {
+          try {
+            state.data = await fetchJsonSafe(state.liveAvailable ? "/data/benchmark.json" : "/api/overview");
+          } catch (benchErr) {
+            if (state.liveAvailable && benchErr.status === 404) {
+              state.data = await fetchJsonSafe("/api/overview");
+            } else {
+              throw benchErr;
+            }
+          }
+        }
+
         if (resetArb || !state.shortVenue) ensureDefaultArbSelection();
+        syncControlButtons();
+        syncUrlParams();
         renderAll();
       } catch (err) {
         errBox.textContent = `Failed to load benchmark data: ${err.message}`;
         errBox.style.display = "block";
+      } finally {
+        btnRefresh.disabled = false;
       }
     }
 
     function wireControls() {
+      document.querySelectorAll("#ctrl-mode button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const nextMode = btn.dataset.val;
+          if (nextMode === state.mode) return;
+          state.mode = nextMode;
+          syncControlButtons();
+          syncUrlParams();
+          loadData(true);
+        });
+      });
+
       document.querySelectorAll("#ctrl-symbol button").forEach((btn) => {
         btn.addEventListener("click", () => {
-          document.querySelectorAll("#ctrl-symbol button").forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
           state.symbol = btn.dataset.val;
+          syncControlButtons();
+          syncUrlParams();
           ensureDefaultArbSelection();
           renderAll();
         });
@@ -1231,18 +1579,33 @@
 
       document.querySelectorAll("#ctrl-tier button").forEach((btn) => {
         btn.addEventListener("click", () => {
-          document.querySelectorAll("#ctrl-tier button").forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
           state.tier = Number(btn.dataset.val);
+          state.customTier = false;
+          syncControlButtons();
+          syncUrlParams();
           renderAll();
         });
       });
 
+      const customTierEl = document.getElementById("ctrl-custom-tier");
+      customTierEl.addEventListener("input", () => {
+        const val = Number(customTierEl.value);
+        if (Number.isFinite(val) && val >= 100 && val <= 5000000) {
+          state.tier = Math.round(val);
+          state.customTier = !PRESET_TIERS.includes(state.tier);
+          document.querySelectorAll("#ctrl-tier button").forEach((b) => {
+            b.classList.toggle("active", !state.customTier && Number(b.dataset.val) === state.tier);
+          });
+          syncUrlParams();
+          renderAll();
+        }
+      });
+
       document.querySelectorAll("#ctrl-side button").forEach((btn) => {
         btn.addEventListener("click", () => {
-          document.querySelectorAll("#ctrl-side button").forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
           state.side = btn.dataset.val;
+          syncControlButtons();
+          syncUrlParams();
           renderAll();
         });
       });
@@ -1266,11 +1629,26 @@
         renderFundingAndArb(getFundingRows(state.symbol));
       });
 
-      document.getElementById("btn-refresh").addEventListener("click", () => loadOverview(false));
+      document.getElementById("btn-copy-link").addEventListener("click", async () => {
+        const btn = document.getElementById("btn-copy-link");
+        syncUrlParams();
+        try {
+          await navigator.clipboard.writeText(window.location.href);
+          btn.textContent = "Copied!";
+          setTimeout(() => { btn.textContent = "Copy Link"; }, 1400);
+        } catch {
+          btn.textContent = "Copy URL";
+          setTimeout(() => { btn.textContent = "Copy Link"; }, 1400);
+        }
+      });
+
+      document.getElementById("btn-refresh").addEventListener("click", () => loadData(false));
     }
 
+    readInitialUrlParams();
+    syncControlButtons();
     wireControls();
-    loadOverview(true);
+    loadData(true);
   </script>
 </body>
 </html>
