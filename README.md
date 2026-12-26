@@ -1,5 +1,6 @@
 # perp-microstructure-bench
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-perp--microstructure--bench.vercel.app-009E73?logo=vercel&logoColor=white)](https://perp-microstructure-bench.vercel.app)
 [![CI](https://github.com/restaji/perp-microstructure-bench/actions/workflows/ci.yml/badge.svg)](https://github.com/restaji/perp-microstructure-bench/actions/workflows/ci.yml)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)
 ![DuckDB](https://img.shields.io/badge/DuckDB-warehouse-FFF000.svg)
@@ -170,7 +171,9 @@ make ui
 ```
 
 ### Live Public Web Tool (Vercel)
-The explorer is also deployable as a zero-dependency live public web tool on Vercel (`vercel.json`, `api/live.mjs`, `public/`):
+Try it live without cloning anything: **[perp-microstructure-bench.vercel.app](https://perp-microstructure-bench.vercel.app)**
+
+Deployed as a zero-dependency live public web tool on Vercel (`vercel.json`, `api/live.mjs`, `public/`):
 - **Live Orderbooks Mode (`/api/live`):** Concurrently polls public L2 orderbooks and funding metadata from Hyperliquid, dYdX v4, Orderly (WebSocket + REST), and Binance Futures (mainnet with automatic `testnet_fallback`), caching responses at the edge (`s-maxage=15, stale-while-revalidate=30`).
 - **Custom Order Size:** Enter any notional USD size (`$100`–`$5M`) in Live mode for instant client-side walk-the-book slippage, USD savings, 4-leg funding arbitrage break-even, and swept orderbook ladder highlighting.
 - **15-Round dbt Benchmark Mode (`/data/benchmark.json`):** Switch anytime to the precomputed `dbt-duckdb` benchmark with 5,000-resample 95% bootstrap CIs and SQL parity badge.
